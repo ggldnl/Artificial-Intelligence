@@ -1,0 +1,24 @@
+% Box style shared by examples and summaries: left rule and light background in the chapter color
+\tcbset{
+  chapter box/.style={
+    enhanced, breakable,
+    colback=chapter50, colframe=chapter500,
+    boxrule=0pt, leftrule=2.5pt, arc=0pt, outer arc=0pt,
+    left=10pt, right=10pt, top=6pt, bottom=6pt,
+    before skip=10pt, after skip=10pt,
+  },
+}
+
+% Worked examples, numbered per chapter
+% Usage: \begin{example} ... \end{example}, or \begin{example}[label=ex:name] to reference it with \ref{ex:name}
+\newtcolorbox[auto counter, number within=chapter]{example}[1][]{
+  chapter box,
+  before upper={\textcolor{chapter700}{\bfseries Example~\thetcbcounter.}\enspace},
+  #1
+}
+
+% Short summaries of a section, unlabeled
+\newtcolorbox{summary}[1][]{
+  chapter box,
+  #1
+}

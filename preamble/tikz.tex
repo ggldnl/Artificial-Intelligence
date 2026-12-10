@@ -1,0 +1,18 @@
+% TikZ styles shared by every chapter, all colors come from the current chapter palette
+
+\tikzset{
+  % Strong box, for the main elements of a diagram
+  box/.style={draw=chapter900, fill=chapter300, line width=0.6pt, align=center,
+    font=\small\bfseries, text=chapter900},
+  % Light box, for secondary elements
+  soft box/.style={draw=chapter700, fill=chapter50, line width=0.6pt, rounded corners=4pt,
+    align=center, font=\small, text=chapter900},
+  % Circular node, for trees and graphs
+  state/.style={circle, draw=chapter900, fill=chapter200, line width=0.6pt,
+    font=\small\bfseries, text=chapter900, minimum size=8mm, inner sep=1pt},
+  % Arrows and their labels
+  flow/.style={draw=chapter900, line width=0.7pt, -{Stealth[length=2.5mm]}},
+  feedback/.style={flow, dashed},
+  flow label/.style={font=\footnotesize\bfseries, text=chapter900, align=center},
+  junction/.style={circle, fill=chapter900, inner sep=0pt, minimum size=3pt},
+}

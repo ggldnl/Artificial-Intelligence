@@ -1,0 +1,9 @@
+\begin{tikzpicture}
+  \node[state] (n) at (0, 0) {$N$};
+  \node[state] (n child) at (2, -2) {$N'$};
+  \node[state] (g) at (0, -4) {$G$};
+
+  \draw[flow] (n) -- node[flow label, above right] {$5$} (n child);
+  \draw[flow] (n) -- node[flow label, left] {$3$} (g);
+  \draw[flow] (n child) -- node[flow label, below right] {$4$} (g);
+\end{tikzpicture}

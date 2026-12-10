@@ -1,0 +1,32 @@
+\begin{tikzpicture}[
+    x=1cm, y=1cm,
+    max/.style={state, fill=chapter300, minimum size=1.2cm},
+    min/.style={state, fill=chapter100, minimum size=1.2cm},
+    leaf/.style={state, fill=chapter50, minimum size=1cm},
+  ]
+  \node[max] (root) at (0, 0) {MAX};
+
+  \node[min] (min left) at (-4, -2.2) {MIN};
+  \node[min] (min right) at (4, -2.2) {MIN};
+
+  \node[max] (max 1) at (-6, -4.4) {MAX};
+  \node[max] (max 2) at (-2, -4.4) {MAX};
+  \node[max] (max 3) at (2, -4.4) {MAX};
+  \node[max] (max 4) at (6, -4.4) {MAX};
+
+  \foreach \value [count=\i] in {4, 8, 9, 3, 2, -2, 9, -1}
+    \node[leaf] (leaf \i) at ({2 * \i - 9}, -6.6) {$\value$};
+
+  \draw[flow] (root) -- node[flow label, above left] {$v = 8$} (min left);
+  \draw[flow] (root) -- node[flow label, above right] {$v = 2$} (min right);
+
+  \draw[flow] (min left) -- node[flow label, above left] {$v = 8$} (max 1);
+  \draw[flow] (min left) -- node[flow label, above right] {$v = 9$} (max 2);
+  \draw[flow] (min right) -- node[flow label, above left] {$v = 2$} (max 3);
+  \draw[flow] (min right) -- node[flow label, above right] {$v = 9$} (max 4);
+
+  \foreach \parent/\first/\second/\firstvalue/\secondvalue in {1/1/2/4/8, 2/3/4/9/3, 3/5/6/2/-2, 4/7/8/9/-1} {
+    \draw[flow] (max \parent) -- node[flow label, left] {$\firstvalue$} (leaf \first);
+    \draw[flow] (max \parent) -- node[flow label, right] {$\secondvalue$} (leaf \second);
+  }
+\end{tikzpicture}

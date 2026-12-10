@@ -1,0 +1,27 @@
+\begin{tikzpicture}[node distance=8mm and 18mm]
+  \node[io] (sensors) {Sensors};
+  \node[process, below=of sensors] (now) {What the world\\is like now};
+  \node[process, below=of now] (future) {What it will be like\\if I do action A};
+  \node[knowledge, left=of now] (evolves) {How the world evolves};
+  \node[knowledge, above=3mm of evolves] (state) {State};
+  \node[knowledge, below=3mm of evolves] (effects) {What my actions do};
+  \node[process, below=14mm of future] (happiness) {How happy I will be\\in such a state};
+  \node[knowledge] (utility) at (happiness -| evolves) {Utility};
+  \node[process, below=of happiness] (action) {What action I\\should do now};
+  \node[io, below=of action] (actuators) {Actuators};
+
+  \draw[flow] (sensors) -- (now);
+  \draw[flow] (state.east) -- ++(7mm, 0) |- ([yshift=3mm]now.west);
+  \draw[flow] (evolves) -- (now);
+  \draw[flow] ($(evolves.east) + (4mm, 0)$) node[junction] {} |- ([yshift=3mm]future.west);
+  \draw[flow] (effects.east) -- ++(10mm, 0) node[junction] (branch) {} |- ([yshift=-3mm]now.west);
+  \draw[flow] (branch.center) |- ([yshift=-3mm]future.west);
+  \draw[feedback] ([xshift=-10mm]now.north) |- ($(state.north) + (0, 5mm)$) -- (state.north);
+  \draw[flow] (now) -- (future);
+  \draw[flow] (future) -- (happiness);
+  \draw[flow] (utility) -- (happiness);
+  \draw[flow] (happiness) -- (action);
+  \draw[flow] (action) -- (actuators);
+
+  \agentframe{(sensors)(state)(effects)(now)(future)(happiness)(utility)(action)(actuators)}{sensors}{actuators}
+\end{tikzpicture}

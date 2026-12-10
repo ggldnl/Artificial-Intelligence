@@ -1,0 +1,11 @@
+\begin{tikzpicture}[node distance=3mm and 20mm, algorithm/.style={soft box, text width=7cm}]
+  \node[box, minimum height=1cm, text width=3.2cm] (root) {Uninformed search};
+  \node[algorithm, right=of root] (dfs) {Depth-first search (DFS)};
+  \node[algorithm, above=of dfs] (ucs) {Uniform-cost search (UCS)};
+  \node[algorithm, above=of ucs] (bfs) {Breadth-first search (BFS)};
+  \node[algorithm, below=of dfs] (dls) {Depth-limited search (DLS)};
+  \node[algorithm, below=of dls] (ids) {Iterative-deepening search (IDS)};
+
+  \foreach \algorithm in {bfs, ucs, dfs, dls, ids}
+    \draw[flow] (root.east) -- (\algorithm.west);
+\end{tikzpicture}

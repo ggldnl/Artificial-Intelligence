@@ -1,0 +1,21 @@
+\begin{tikzpicture}[node distance=12mm and 30mm]
+  \node[process, text width=2.6cm] (critic) {Critic};
+  \node[io, above=6mm of critic] (standard) {Performance\\standard};
+  \node[process, text width=2.6cm, below=of critic] (learning) {Learning\\element};
+  \node[process, text width=2.6cm, below=of learning] (generator) {Problem\\generator};
+  \node[process, text width=2.6cm, right=of learning] (performance) {Performance\\element};
+  \node[io] (sensors) at (critic -| performance) {Sensors};
+  \node[io] (effectors) at ($(generator -| performance) + (0, -8mm)$) {Effectors};
+
+  \draw[flow] (standard) -- (critic);
+  \draw[flow] (sensors) -- (critic);
+  \draw[flow] (sensors) -- (performance);
+  \draw[flow] (critic) -- node[flow label, left] (feedback) {Feedback} (learning);
+  \draw[flow] ([yshift=3mm]learning.east) -- node[flow label, above] {Changes} ([yshift=3mm]performance.west);
+  \draw[flow] ([yshift=-3mm]performance.west) -- node[flow label, below] {Knowledge} ([yshift=-3mm]learning.east);
+  \draw[flow] (learning) -- node[flow label, left] (goals) {Learning\\goals} (generator);
+  \draw[flow] (generator.east) -- node[flow label, sloped, below] {Experiments} (performance.south west);
+  \draw[flow] (performance) -- (effectors);
+
+  \agentframe{(standard)(critic)(feedback)(goals)(generator)(performance)(sensors)(effectors)}{sensors}{effectors}
+\end{tikzpicture}

@@ -1,0 +1,11 @@
+\begin{tikzpicture}[node distance=3mm and 20mm, algorithm/.style={soft box, text width=7cm}]
+  \node[box, minimum height=1cm, text width=3.2cm] (root) {Informed search};
+  \node[algorithm, right=of root] (astar) {A$^*$};
+  \node[algorithm, above=of astar] (rbfs) {Recursive best-first search (RBFS)};
+  \node[algorithm, above=of rbfs] (gbfs) {Greedy best-first search (GBFS)};
+  \node[algorithm, below=of astar] (idastar) {Iterative deepening A$^*$ (IDA$^*$)};
+  \node[algorithm, below=of idastar] (smastar) {Simplified memory-bounded A$^*$ (SMA$^*$)};
+
+  \foreach \algorithm in {gbfs, rbfs, astar, idastar, smastar}
+    \draw[flow] (root.east) -- (\algorithm.west);
+\end{tikzpicture}

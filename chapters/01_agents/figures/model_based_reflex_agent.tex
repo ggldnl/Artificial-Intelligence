@@ -1,0 +1,21 @@
+\begin{tikzpicture}[node distance=8mm and 18mm]
+  \node[io] (sensors) {Sensors};
+  \node[process, below=of sensors] (now) {What the world\\is like now};
+  \node[knowledge, left=of now] (evolves) {How the world evolves};
+  \node[knowledge, above=3mm of evolves] (state) {State};
+  \node[knowledge, below=3mm of evolves] (effects) {What my actions do};
+  \node[process, below=16mm of now] (action) {What action I\\should do now};
+  \node[knowledge] (rules) at (action -| evolves) {Condition-action rules};
+  \node[io, below=of action] (actuators) {Actuators};
+
+  \draw[flow] (sensors) -- (now);
+  \draw[flow] (state.east) -- ++(6mm, 0) |- ([yshift=3mm]now.west);
+  \draw[flow] (evolves) -- (now);
+  \draw[flow] (effects.east) -- ++(6mm, 0) |- ([yshift=-3mm]now.west);
+  \draw[feedback] ([xshift=-10mm]now.north) |- ($(state.north) + (0, 5mm)$) -- (state.north);
+  \draw[flow] (now) -- (action);
+  \draw[flow] (rules) -- (action);
+  \draw[flow] (action) -- (actuators);
+
+  \agentframe{(sensors)(state)(effects)(now)(action)(rules)(actuators)}{sensors}{actuators}
+\end{tikzpicture}

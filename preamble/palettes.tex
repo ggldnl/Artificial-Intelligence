@@ -1,0 +1,36 @@
+% Every chapter has its own palette, made of shades of a single base color
+%
+% \definechapterpalette{<name>}{<model>}{<spec>} creates the colors
+% <name>50, <name>100, <name>200, <name>300 (tints, lighter than the base),
+% <name>500 (the base color) and <name>700, <name>900 (darker than the base)
+%
+% \usechapterpalette{<name>} makes the chapter50 ... chapter900 aliases point
+% to the palette <name>, so that shared styles can refer to the current chapter
+
+\newcommand{\definechapterpalette}[3]{%
+  \definecolor{#1500}{#2}{#3}%
+  \colorlet{#150}{#1500!6!white}%
+  \colorlet{#1100}{#1500!14!white}%
+  \colorlet{#1200}{#1500!28!white}%
+  \colorlet{#1300}{#1500!48!white}%
+  \colorlet{#1700}{#1500!70!black}%
+  \colorlet{#1900}{#1500!40!black}%
+}
+
+\newcommand{\usechapterpalette}[1]{%
+  \colorlet{chapter50}{#150}%
+  \colorlet{chapter100}{#1100}%
+  \colorlet{chapter200}{#1200}%
+  \colorlet{chapter300}{#1300}%
+  \colorlet{chapter500}{#1500}%
+  \colorlet{chapter700}{#1700}%
+  \colorlet{chapter900}{#1900}%
+}
+
+% Neutral palette, used until a chapter selects its own
+\definechapterpalette{neutral}{gray}{0.45}
+\usechapterpalette{neutral}
+
+% Chapter palettes
+\definechapterpalette{agents}{HTML}{2563A5}  % chapter 1, blue
+\definechapterpalette{search}{HTML}{2F855A}  % chapter 2, green

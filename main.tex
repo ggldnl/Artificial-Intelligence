@@ -1,0 +1,29 @@
+\documentclass[12pt,a4paper]{report}
+
+\input{preamble/packages}
+\input{preamble/palettes}
+\input{preamble/tikz}
+\input{preamble/environments}
+\input{preamble/commands}
+
+\title{Artificial Intelligence}
+\author{Daniel Gigliotti}
+\date{}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+
+% Chapters
+\include{chapters/01_agents/agents}
+\include{chapters/02_automated_search/automated_search}
+% \include{chapters/03_games/games}
+% \include{chapters/04_planning/planning}
+% \include{chapters/05_constraint_satisfaction_problems/constraint_satisfaction_problems}
+% \include{chapters/06_knowledge_representation/knowledge_representation}
+
+% Bibliography
+\printbibliography
+
+\end{document}

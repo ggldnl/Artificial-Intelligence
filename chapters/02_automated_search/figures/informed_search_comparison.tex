@@ -1,0 +1,33 @@
+\begin{tikzpicture}[node distance=10mm and 12mm, algorithm/.style={soft box, align=left, text width=4.6cm}]
+  \node[algorithm] (gbfs) {
+    \textbf{GBFS}\\
+    not complete, not optimal\\
+    time complexity $O(b^m)$\\
+    spatial complexity $O(b^m)$
+  };
+  \node[algorithm, below=of gbfs] (astar) {
+    \textbf{A$^*$}\\
+    complete, optimal\\
+    time complexity $O(b^m)$\\
+    spatial complexity $O(b^m)$
+  };
+  \node[algorithm, below=of astar] (idastar) {
+    \textbf{IDA$^*$}\\
+    complete, optimal\\
+    time complexity $O(b^m)$\\
+    spatial complexity $O(bm)$
+  };
+  \node[flow label, font=\small\bfseries, right=of idastar] (versus) {VS};
+  \node[algorithm, right=of versus] (rbfs) {
+    \textbf{RBFS (can backtrack)}\\
+    complete, not optimal\\
+    time complexity $?$\\
+    spatial complexity $O(b^m)$
+  };
+  \node[algorithm, align=center, below=18mm of versus] (smastar) {\textbf{SMA$^*$}};
+
+  \draw[flow] (gbfs) -- (astar);
+  \draw[flow] (astar) -- (idastar);
+  \draw[flow] (idastar) |- (smastar);
+  \draw[flow] (rbfs) |- (smastar);
+\end{tikzpicture}

@@ -1,0 +1,14 @@
+\begin{tikzpicture}[node distance=8mm and 12mm]
+  \node[io] (sensors) {Sensors};
+  \node[process, below=of sensors] (now) {What the world\\is like now};
+  \node[process, below=12mm of now] (action) {What action I\\should do now};
+  \node[knowledge, left=of action] (rules) {Condition-action rules};
+  \node[io, below=of action] (actuators) {Actuators};
+
+  \draw[flow] (sensors) -- (now);
+  \draw[flow] (now) -- (action);
+  \draw[flow] (rules) -- (action);
+  \draw[flow] (action) -- (actuators);
+
+  \agentframe{(sensors)(now)(action)(rules)(actuators)}{sensors}{actuators}
+\end{tikzpicture}

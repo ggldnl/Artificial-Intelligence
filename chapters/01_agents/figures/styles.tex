@@ -1,0 +1,33 @@
+% Styles of the agent diagrams, built on the shared ones in preamble/tikz.tex
+
+\tikzset{
+  agent/.style={draw=chapter700, fill=chapter100, line width=0.8pt, rounded corners=10pt,
+    inner xsep=6mm, inner ysep=10mm},
+  agent label/.style={font=\bfseries, text=chapter900, inner sep=3mm},
+  environment/.style={draw=chapter700, fill=chapter200, line width=0.8pt, rounded corners=5pt,
+    inner sep=0pt},
+  environment label/.style={font=\bfseries, text=chapter900},
+  process/.style={box, text width=3.8cm, minimum height=1cm},
+  knowledge/.style={soft box, text width=4cm, minimum height=7mm},
+  io/.style={font=\small\bfseries, text=chapter900, align=center},
+}
+
+% \agentframe{<nodes inside the agent>}{<sensors node>}{<actuators node>}
+% draws the agent box around the given nodes, the environment on its right and
+% the percepts/actions arrows connecting the two
+\newcommand{\agentframe}[3]{%
+  \begin{scope}[on background layer]
+    \node[agent, fit=#1] (agent) {};
+  \end{scope}
+  \node[agent label, anchor=north west] at (agent.north west) {Agent};
+  \coordinate (environment top) at ($(agent.north east) + (24mm, 0)$);
+  \coordinate (environment bottom) at ($(agent.south east) + (38mm, 0)$);
+  \begin{scope}[on background layer]
+    \node[environment, fit=(environment top)(environment bottom)] (environment) {};
+  \end{scope}
+  \node[environment label, rotate=-90] at (environment.center) {Environment};
+  \draw[flow] (environment.west |- #2) -- (#2.east);
+  \node[flow label, above] at ($(agent.east |- #2)!0.5!(environment.west |- #2)$) {Percepts};
+  \draw[flow] (#3.east) -- (#3 -| environment.west);
+  \node[flow label, above] at ($(agent.east |- #3)!0.5!(environment.west |- #3)$) {Actions};
+}
