@@ -1,0 +1,20 @@
+\begin{tikzpicture}[state A/.style=expanded, state B/.style=frontier, state C/.style=frontier]
+  \steptitle{Step 1: expand A}
+  \searchtree
+  \cells{B, C}{top}{}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[state A/.style=expanded, state B/.style=expanded, state C/.style=frontier,
+    state D/.style=frontier, state E/.style=frontier]
+  \steptitle{Step 2: expand B}
+  \searchtree
+  \cells{D, E, C}{top}{}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[state A/.style=expanded, state B/.style=expanded, state C/.style=frontier,
+    state D/.style=expanded, state E/.style=frontier, state H/.style=frontier, state I/.style=frontier]
+  \steptitle{Step 3: expand D}
+  \searchtree
+  \cells{H, I, E, C}{top}{}
+\end{tikzpicture}
+
+\medskip
+\searchlegend

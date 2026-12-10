@@ -1,0 +1,23 @@
+% Frontier cells show node and heuristic h, sorted by h
+\searchcoststrue
+\searchheuristictrue
+\begin{tikzpicture}[state A/.style=expanded, state B/.style=frontier, state C/.style=frontier]
+  \steptitle{Step 1: expand A}
+  \searchtree
+  \cells[0.9]{B:3, C:4}{next}{}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[state A/.style=expanded, state B/.style=expanded, state C/.style=frontier,
+    state D/.style=frontier, state E/.style=frontier]
+  \steptitle{Step 2: expand B}
+  \searchtree
+  \cells[0.9]{E:0, C:4, D:5}{next}{}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[state A/.style=expanded, state B/.style=expanded, state C/.style=frontier,
+    state D/.style=frontier, state E/.style=expanded]
+  \steptitle{Step 3: E is a goal}
+  \searchtree
+  \cells[0.9]{C:4, D:5}{next}{}
+\end{tikzpicture}
+
+\medskip
+\searchlegend[expanded/expanded, frontier/frontier, unexplored/not generated yet, goal ring/goal]

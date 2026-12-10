@@ -4,6 +4,7 @@
 \label{ch:automated-search}
 
 \usechapterpalette{search}
+\input{chapters/02_automated_search/figures/styles}
 
 \section{Problem solving agents}
 
@@ -25,6 +26,8 @@ A representation of the search problem is called \textbf{search tree}. The root 
 
 We use \textbf{nodes} as data structure to represent the concept of states. A node includes\textbf{parent, children, depth, path cost $g(n)$}. \textbf{states} do not have parent, children and so on.
 
+A node is \textbf{generated} when it is created, by applying an action to the state of its parent; the root is generated at the start of the search. A node is \textbf{expanded} when the search selects it and generates all its children. The nodes that have been generated but not expanded yet form the \textbf{frontier}. Every search algorithm repeats the same loop: pick a node from the frontier, check whether it is a goal and, if it is not, expand it and add its children to the frontier. Algorithms differ in the order in which they pick nodes from the frontier, which is why each of them uses a different data structure for it.
+
 \newpage
 
 \section{Search strategies}
@@ -41,6 +44,26 @@ A strategy is defined by picking the order of node expansion.
     \item \textbf{time complexity}: time complexity measures the time an algorithm takes to complete a task;
     \item \textbf{space complexity}: space complexity measures the storage space required for an algorithm at any point during the search;
 \end{itemize}
+
+Time and space complexity are expressed in terms of the size of the search tree, described by the quantities in Table~\ref{tab:search-notation}. Time is measured as the number of nodes generated during the search, space as the maximum number of nodes kept in memory at the same time.
+
+\begin{table}[ht]
+    \centering
+    \caption{Notation used to analyse search algorithms.}
+    \label{tab:search-notation}
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\textwidth}{@{} c >{\raggedright\arraybackslash}X @{}}
+        \toprule
+        $b$        & branching factor: maximum number of successors of any node \\
+        $d$        & depth of the shallowest goal node, i.e.\ number of actions from the root to the closest solution (the root has depth 0) \\
+        $m$        & maximum depth of the search tree, i.e.\ length of the longest path in the state space (possibly $\infty$) \\
+        $l$        & depth limit imposed by depth-limited and iterative-deepening search \\
+        $g(n)$     & path cost: sum of the step costs from the root to node $n$ \\
+        $C^*$      & cost of the optimal solution \\
+        $\epsilon$ & minimum step cost, with $\epsilon > 0$ \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
 
 Finding the optimal solution entails proving optimality. This can be done by finding all solutions or by proving that no solution can have better cost than the one found already. In either case, at least one solution has to be found.
 
@@ -88,6 +111,13 @@ The iterative implementation uses a \textbf{queue} (\textbf{FIFO} structure). It
     \textit{frontier = queue}
 \end{center}
 
+\begin{figure}[ht]
+    \centering
+    \input{chapters/02_automated_search/figures/bfs_steps}
+    \caption{First three steps of breadth-first search, the frontier is a FIFO queue.}
+    \label{fig:bfs-steps}
+\end{figure}
+
 \subsection{Uniform-cost search (UCS)}
 
 Uniform-cost search \textbf{expands the node with the lowest path cost $g(n)$}.
@@ -102,6 +132,13 @@ It is complete (if each step cost $\geq \epsilon$ i.e.\ there are no negative co
 
 When encountered a second time with a different cost, a node is also kept. We keep all the nodes we encounter if they are not in the visited list.
 
+\begin{figure}[ht]
+    \centering
+    \input{chapters/02_automated_search/figures/ucs_steps}
+    \caption{First three steps of uniform-cost search, with the step costs on the edges. The frontier is a priority queue of nodes with their path cost $g$.}
+    \label{fig:ucs-steps}
+\end{figure}
+
 \subsection{Depth-first search (DFS)}
 
 Depth-first search is a method for traversing a graph or tree data structure. The root node is visited first, the next one is chosen among its children by going deeper into the tree/graph. This process continues until a leaf node (a node with no children) is reached, then the process backtracks to the most recent node that has unvisited children. DFS is implemented using a \textbf{stack} data structure to keep track of the nodes to be visited next (\textbf{LIFO} structure). DFS is used for tasks such as topological sorting, solving mazes and puzzles, and searching for connected components in a graph. It is very efficient in all the applications in which we need to explore the space going as deep as we can.
@@ -112,13 +149,34 @@ Depth-first search is a method for traversing a graph or tree data structure. Th
 
 It is NOT complete since it fails in infinite-depth spaces or spaces with loops. We can easily keep track of visited nodes and avoid re-expanding them, so the algorithm can be extended to support spaces with loops, but the problems with infinite-depth spaces persist. It is NOT optimal since it could miss some shallower solution going deeper and deeper. It occupies $O(b \cdot m)$ memory (only the current path) and finds a solution in the finite-depth space case in $O(b^m)$.
 
+\begin{figure}[ht]
+    \centering
+    \input{chapters/02_automated_search/figures/dfs_steps}
+    \caption{First three steps of depth-first search, the frontier is a LIFO stack.}
+    \label{fig:dfs-steps}
+\end{figure}
+
 \subsection{Depth-limited search (DLS)}
 
 This search is like the Depth-first search but there is a limit in the tree's depth. In this way, the search process cannot continue infinitely. If there is not a solution in the subtree considered, the algorithm will not be able to find any solution, and is therefore NOT complete. It is not optimal for the same reason. It finds a solution in $O(b^l)$ if present and occupies $O(b \cdot l)$ memory ($l$ being the depth limit).
 
+\begin{figure}[ht]
+    \centering
+    \input{chapters/02_automated_search/figures/dls_steps}
+    \caption{First three steps of depth-limited search with $l = 2$: D is at the depth limit, so its children are never generated.}
+    \label{fig:dls-steps}
+\end{figure}
+
 \subsection{Iterative-deepening search (IDS)}
 
 This search algorithms is nothing more than an iteration of DLS, increasing the limit at each step. It starts from $l=1$ and increases it until the shallowest solution is found. It IS complete because it finds a solution acting in a similar way of BFS, but requiring significantly less memory. The complexity is $O(b^d)$ for time and $O(bd)$ for memory occupation.
+
+\begin{figure}[ht]
+    \centering
+    \input{chapters/02_automated_search/figures/ids_steps}
+    \caption{First three iterations of iterative-deepening search, each one is a depth-limited search with a larger limit. The cells show the order in which the nodes are visited.}
+    \label{fig:ids-steps}
+\end{figure}
 
 \newpage
 
@@ -134,25 +192,19 @@ This search algorithms is nothing more than an iteration of DLS, increasing the 
         Search    & Completeness & Optimality & Time       & Space      \\
         algorithm &              &            & complexity & complexity \\
         \midrule
-        Breadth-first       & yes (if $b$ is finite)               & yes (if cost = 1 for each step)          & $O(b^d)$                                & $O(b^d)$                              \\
+        Breadth-first       & yes (if $b$ is finite)               & yes (if cost = 1 for each step)$^{\dagger}$ & $O(b^d)$                                & $O(b^d)$                              \\
         Uniform-cost        & yes (if step cost $\geq \epsilon$)   & yes                                      & $O(b^{\ceil{1 + C^*/\epsilon}})$        & $O(b^{\ceil{C^*/\epsilon}})$          \\
         Depth-first         & no (if domain is depth-infinite)     & no (does not find the lowest path solution) & $O(b^m)$                             & $O(bm)$                               \\
         Depth-limited       & no                                   & no                                       & $O(b^l)$                                & $O(bl)$                               \\
         Iterative-deepening & yes                                  & yes                                      & $O(b^d)$                                & $O(bd)$                               \\
         \bottomrule
     \end{tabularx}
+    \par\smallskip
+    {\footnotesize\raggedright
+    $^{\dagger}$BFS always returns the \emph{shallowest} goal, the one reached with the fewest actions. Optimality, though, means the \emph{cheapest} goal, the one with the lowest path cost. Those are the same thing only when every action costs the same, because then path cost is just (number of actions) $\times$ (cost of one action).\par}
 \end{table}
 
-with:
-
-\begin{itemize}
-    \item $b$: average branching factor;
-    \item $d$: depth;
-    \item $l$: limit on the depth;
-    \item $m$: maximum depth;
-    \item $C^*$: cost of the optimal solution;
-    \item $\epsilon$: least cost of a step;
-\end{itemize}
+The symbols are defined in Table~\ref{tab:search-notation}.
 
 \newpage
 
@@ -184,35 +236,24 @@ Some algorithms make use of an evaluation function $f(n)$ to decide which node t
 
 In general, in \textbf{tree-search} and \textbf{graph-search}, a \textbf{strategy} is a set of rules that defines the order in which nodes are selected for expansion and how the search progresses from one node to another.
 
-Uninformed search algorithms use a static set of rules (e.g.\ expand the current node, then repeat for each of its child, for the Breadth-first search).
+Uninformed search algorithms use a static set of rules (e.g.\ BFS: expand the current node, then repeat for each of its child).
 
-Some algorithms instead make use of problem-specific knowledge and are thus called \textbf{informed algorithms}. In this case we talk about \textbf{best-first search} instead of three-search/graph-search, and the set of rules that defines the order of expansion is a function of the the node itself, called \textbf{evaluation function}, $f(n)$. Evaluation function is a cost estimate: we expand the lowest cost node
+Some algorithms instead make use of problem-specific knowledge and are thus called \textbf{informed algorithms}. In this case we talk about \textbf{best-first search} instead of three-search/graph-search, and the set of rules that defines the order of expansion is a function of the node itself, called \textbf{evaluation function}, $f(n)$. Evaluation function is a cost estimate: we expand the lowest cost node
 first.
 
 The choice of $f(n)$ determines the search strategy. Often, for best-first search algorithms, $f$ is defined in terms of a \textbf{heuristic function}, $h(n)$, which estimates the cost of the cheapest path from the current node to the goal. Heuristic functions are the most common form in which \textbf{additional knowledge} of the problem is passed to the search algorithm.
 
-Best-first search algorithms constitute a large family of algorithms, with different evaluation functions. Some implementations of the Best-first search are \textbf{Greedy Best-first search} and \textbf{A$^*$}.
+Best-first search algorithms constitute a large family of algorithms, with different evaluation functions. Some implementations are \textbf{Greedy Best-first search} and \textbf{A$^*$}.
 
 \subsection{Building an heuristic}
 
 Admissible heuristics can be derived from the exact solution cost of a relaxed version of the problem (relaxed problem: some of the constraints are removed). Problem relaxation is a good way to find a good heuristic.
-
-\newpage
 
 \begin{figure}[ht]
     \centering
     \input{chapters/02_automated_search/figures/informed_search}
     \caption{Informed search algorithms.}
     \label{fig:informed-search}
-\end{figure}
-
-\newpage
-
-\begin{figure}[ht]
-    \centering
-    \input{chapters/02_automated_search/figures/informed_search_comparison}
-    \caption{Comparison of the informed search algorithms.}
-    \label{fig:informed-search-comparison}
 \end{figure}
 
 \newpage
@@ -224,11 +265,11 @@ Admissible heuristics can be derived from the exact solution cost of a relaxed v
     \begin{equation}
         \forall n : h_1(n) \geq h_2(n)
     \end{equation}
-    The dominant heuristic is better for search.
+    The dominant heuristic is better for search, it can be proved that dominant heuristics have faster convergence to the solution.
 
     \item \textbf{Admissibility}: a heuristic function is admissible if it never overestimates the cost to reach the goal;
 
-    \item \textbf{Consistency}: a heuristic function is consistent if the estimated cost to reach the goal from $n$ is not greater than the cost to reach $n'$, child of $n$, plus the estimated cost from $n'$ to the goal:
+    \item \textbf{Consistency}: a heuristic function is consistent if the estimated cost to reach the goal from $n$ is not greater than the cost $c(n,n')$ to reach $n'$, child of $n$, plus the estimated cost from $n'$ to the goal:
 
     \begin{equation}
         h(n) \leq c(n,n') + h(n')
@@ -239,11 +280,12 @@ Admissible heuristics can be derived from the exact solution cost of a relaxed v
     \end{center}
 \end{itemize}
 
-If a heuristic is not consistent, we can use the \textbf{pathmax}:
+If an admissible heuristic is not consistent, the estimated cost of a solution can decrease along a path, and we can correct it with \textbf{pathmax}. Let $n$ be a node and $n'$ one of its children, reached through an action of cost $c(n,n')$, so that $g(n') = g(n) + c(n,n')$. Let $f(n) = g(n) + h(n)$ be the estimated cost of the cheapest solution passing through $n$. A child would normally be evaluated as $f(n') = g(n') + h(n')$; pathmax instead requires that the estimate of a child is never lower than the estimate of its parent:
 \begin{equation}
     f(n') = \max(g(n') + h(n'), f(n))
 \end{equation}
-Using pathmax, $f$ is always \textbf{non decreasing}.
+
+Using pathmax, $f$ is always \textbf{non decreasing} along any path. This does not make $h$ consistent: a node reached through different paths can receive different values of $f$, so A$^*$ graph search may still need to reopen nodes that were already expanded.
 
 \subsection{Combination of heuristics}
 
@@ -263,9 +305,7 @@ $h$ is admissible and dominates $h_1, \dots, h_m$.
 
 The effective branching factor (EBF) is a measure that quantifies the average branching factor of a search tree by taking into account the depth or level of the tree. It is used to estimate the size or complexity of a search problem based on the number of nodes at a certain depth.
 
-\begin{center}
-    \textbf{To measure the effectiveness of a heuristic of a heuristic we estimate the effective branching factor}.
-\end{center}
+\textbf{To measure the effectiveness of a heuristic we estimate the effective branching factor}.
 
 \begin{equation}
     N + 1 = 1 + \mathrm{EBF} + \mathrm{EBF}^2 + \dots + \mathrm{EBF}^d
@@ -300,13 +340,20 @@ It has time complexity $O(b^m)$ where $b$ is the branching factor (the average n
 
 If the heuristic function is not accurate or consistent, it may lead to suboptimal solutions or even get stuck in loops. A good heuristic on the other hand can give dramatic improvements.
 
-\newpage
+\begin{figure}[ht]
+    \centering
+    \input{chapters/02_automated_search/figures/gbfs_steps}
+    \caption{First three steps of greedy best-first search, with the step costs on the edges and the heuristic values next to the nodes. The frontier is a priority queue of nodes with their heuristic $h$. GBFS returns the goal E with path cost 7, although G can be reached with cost 6.}
+    \label{fig:gbfs-steps}
+\end{figure}
 
 \subsection{Dijkstra's algorithm}
 
-Dijkstra's algorithm allows us to calculate the shortest path between a set of nodes. It works on weighted graphs and can find the shortest paths from the start node to all the other nodes on the graph. The shortest path is the sequence of nodes, in the order they are visited, which results in the minimum cost to travel between the start and the end node.
+Dijkstra's algorithm allows us to compute the shortest path between a set of nodes. It works on weighted graphs and can find the shortest paths from the start node to all the other nodes on the graph. The shortest path is the sequence of nodes, in the order they are visited, which results in the minimum cost to travel between the start and the end node.
 
 A$^*$ is basically Dijkstra's algorithm for two nodes and with an heuristic function.
+
+\newpage
 
 \subsection{\texorpdfstring{A$^*$}{A*} search}
 
@@ -322,7 +369,12 @@ It is also optimal. The problem is that the spacial complexity is exponential $O
 \textbf{Pros}: it is complete (in some cases) and optimal. \\
 \textbf{Cons}: the memory necessary to store the frontier may be exponential.
 
-\newpage
+\begin{figure}[ht]
+    \centering
+    \input{chapters/02_automated_search/figures/astar_steps}
+    \caption{First three steps of A$^*$ search on the tree of Figure~\ref{fig:gbfs-steps}. The frontier is a priority queue of nodes with their evaluation $f = g + h$. A$^*$ returns the goal G with the optimal path cost 6.}
+    \label{fig:astar-steps}
+\end{figure}
 
 \subsection{F-countours}
 
@@ -340,17 +392,29 @@ IDA$^*$ gives us the benefits of A$^*$ (completeness and optimality) without the
 
 Each iteration exhaustively searches an \textbf{f-contour}, finds a node just beyond that contour and uses that node's cost as the next contour value. We can limit this way memory consumption and thus have linear spacial complexity $O(bm)$. This is because it uses a limited amount of memory at each iteration. It does not need to store the whole search tree as A$^*$ does.
 
+\begin{figure}[ht]
+    \centering
+    \input{chapters/02_automated_search/figures/idastar_steps}
+    \caption{Iterations of IDA$^*$ on the tree of Figure~\ref{fig:gbfs-steps}. Each iteration is a depth-first search that prunes the nodes with $f$ above the bound, the next bound is the lowest $f$ among the pruned nodes. The first bound is $f(A) = 4$.}
+    \label{fig:idastar-steps}
+\end{figure}
+
 \newpage
 
 \subsection{Recursive best-first search (RBFS)}
 
-\textbf{RBFS is a valid alternative to IDA$^*$}
+\textbf{RBFS is a valid alternative to IDA$^*$}. Recursive best-first search stores the f-value of the unexpanded nodes and goes depth-first until the f of the current node does not become worse of the one of the previous alternatives. Whenever the cost of the current node exceeds that of some other node in the previously expanded portion of the tree, the algorithm backs up to their deepest common ancestor, and continues the search down the new path.
 
-Recursive best-first search stores the f-value of the unexpanded nodes and goes depth-first until the f of the current node does not become worse of the one of the previous alternatives. Whenever the cost of the current node exceeds that of some other node in the previously expanded portion of the tree, the algorithm backs up to their deepest common ancestor, and continues the search down the new path.
+\begin{figure}[ht]
+    \centering
+    \input{chapters/02_automated_search/figures/rbfs_steps}
+    \caption{First three steps of recursive best-first search, with $h(B) = 1$ and $h(C) = 3$ so that the search has to back up. The limit is the $f$ of the best alternative. After step 3, C is again the best node: RBFS regenerates its subtree with limit 7 and reaches G.}
+    \label{fig:rbfs-steps}
+\end{figure}
 
 \subsection{\texorpdfstring{RBFS vs IDA$^*$}{RBFS vs IDA*}}
 
-Both algorithms have their own advantages and disadvantages depending on the problem you are trying to solve. IDA$^*$ is more space efficient than RBFS, but RBFS is more flexible in terms of the heuristic function it can use.
+Both algorithms have their own advantages and disadvantages depending on the problem we are trying to solve. IDA$^*$ is more space efficient than RBFS, but RBFS is more flexible in terms of the heuristic function it can use.
 
 In general, IDA$^*$ is considered to be more efficient than RBFS when the heuristic function is consistent and admissible, and when the branching factor of the search space is moderate or low.
 
@@ -358,12 +422,19 @@ In contrast, RBFS is considered to be more efficient than IDA$^*$ when the heuri
 
 \subsection{\texorpdfstring{Simplify Memory Bounded A$^*$ (SMA$^*$)}{Simplify Memory Bounded A* (SMA*)}}
 
-\begin{center}
-    IDA$^*$ uses too little memory: only the current f-value; \\
-    RBFS uses too little memory: only the cost of the nodes in the depth first search are recorded;
-\end{center}
+\begin{itemize}
+    \item IDA$^*$ uses too little memory: only the current f-value;
+    \item RBFS uses too little memory: only the cost of the nodes in the depth first search are recorded;
+\end{itemize}
 
-Simplified memory bounded A$^*$ can use all the available memory for the search. It behaves like A$^*$ till there is memory available. When a new node needs to be generated and the memory is full, the node in memory with the highest f-value is discarded while keeping its cost in the parent node. A discarded node will be re-generated only when all the other paths are worse than the forgotten node.
+Simplified memory bounded A$^*$ can use all the available memory for the search. It behaves like A$^*$ until there is memory available. When a new node needs to be generated and the memory is full, the node in memory with the highest f-value is discarded while keeping its cost in the parent node. A discarded node will be re-generated only when all the other paths are worse than the forgotten node.
+
+\begin{figure}[ht]
+    \centering
+    \input{chapters/02_automated_search/figures/smastar_steps}
+    \caption{First three steps of SMA$^*$ on the tree of Figure~\ref{fig:gbfs-steps}, with memory for three nodes. When the memory is full, the node with the highest $f$ is forgotten and its parent keeps its $f$.}
+    \label{fig:smastar-steps}
+\end{figure}
 
 \newpage
 
@@ -403,7 +474,7 @@ To avoid getting stuck in local maxima, variations of the algorithm such as simu
 
 Simulated Annealing is a probabilistic algorithm for global optimization that is often used to find an approximate solution to difficult optimization problems. The algorithm models the process of heating a material and then slowly cooling it down to find a state close to the global minimum energy state.
 
-The algorithm starts with an initial solution and iteratively explores the search space, gradually refining the solution. At each iteration, it considers neighboring solutions and decides whether to accept or reject them based on a probabilistic criterion. Simulated Annealing allows for occasional moves that worsen the objective function in order to escape local optima and explore other regions of the search space.
+The algorithm starts with an initial solution and iteratively explores the search space, gradually refining the solution. At each iteration, it considers neighboring solutions and decides whether to accept or reject them based on a probabilistic criterion. \textbf{Simulated Annealing allows for occasional moves that worsen the objective function in order to escape local optima and explore other regions of the search space}.
 
 The key idea behind Simulated Annealing is to balance exploration and exploitation. Initially, the algorithm allows for more exploration, accepting moves that increase the objective function value even if they are worse. However, as the search progresses, the algorithm reduces the probability of accepting worse moves.
 
@@ -415,33 +486,31 @@ The basic process of the algorithm is as follows:
     \item Start with an initial solution (e.g., a randomly generated state);
     \item Generate a new solution by making small random changes to the current solution;
     \item Calculate the energy difference between the new solution and the current solution;
-    \item Decide whether to accept the new solution as the current solution, based on a probability that depends on the energy difference.
+    \item Decide whether to accept the new solution as the current solution, based on the energy difference and on the temperature;
     \item Repeat steps 2--4 until a stopping criterion is met.
 \end{enumerate}
 
 The time complexity of the SA algorithm is generally considered to be $O(kT^n)$, where $k$ is the number of iterations at a given temperature, $T$ is temperature parameter, and $n$ is the number of variables in the problem. The space complexity is $O(n)$.
 
-Simulated Annealing can be a powerful optimization technique, especially in large and complex search spaces where finding the global optimum is challenging. However, it does not guarantee finding the global optimum, as it can still get stuck in local optima. Various techniques can be employed to enhance its performance, such as adjusting the temperature parameter, neighborhood exploration strategies, or employing multiple runs with different starting points (random restarts).
+Simulated Annealing can be a powerful optimization technique, especially in large and complex search spaces where finding the global optimum is challenging. However, it does not guarantee finding the global optimum, as it can still get stuck in local optima. Various techniques can be employed to enhance its performance, such as adjusting the temperature parameter, neighborhood exploration strategies, or employing multiple runs with different starting points.
 
 \subsection{Random restart vs Simulated annealing}
 
-Random restart and simulated annealing are both techniques used to improve the performance of hill climbing algorithms, which are optimization algorithms that try to find the maximum or minimum value of a function by making incremental changes to the current solution and accepting the change if it improves the solution.
+Random restart and simulated annealing are both techniques used to improve the performance of hill climbing algorithms, which are optimization algorithms that try to find the maximum or minimum value of a function by making incremental changes to the current solution.
 
-Random restart is a technique where the algorithm starts from a randomly generated solution and repeatedly applies the hill climbing algorithm until it finds a satisfactory solution. The idea behind random restart is that by starting from different initial solutions, the algorithm has a higher chance of escaping local optima and finding the global optimum.
+\textbf{Random restart is a technique where the algorithm starts from a randomly generated solution and repeatedly applies the hill climbing algorithm until it finds a satisfactory solution}. The idea behind random restart is that by starting from different initial solutions, the algorithm has a higher chance of escaping local optima and finding the global optimum.
 
 Simulated Annealing starts from an initial solution and then generates a new solution that is randomly different from the current one. The algorithm will accept the new solution if it is better than the current one, otherwise, it will accept it with a probability that decreases as the number of iterations increases. The idea behind this is that the algorithm will not get stuck in a local optimum but it will be able to explore a wider range of solutions by allowing some bad moves.
 
 In summary:
 \begin{itemize}
     \item random restart is a technique that makes the algorithm starts from different initial states in order to overcome local minima/maxima;
-    \item simulated annealing is an algorithm that randomly generates new states from the current one, accept them as new states if they are better than the current or if they are worse than the current but this is the choice to make by generating a random value. Going on the algorithm reduces the likelihood of accepting worse states.
+    \item simulated annealing is an algorithm that randomly generates new states from the current one, accept them as new states if they are better than the current or with a given probability if they are worse. Going on the algorithm reduces the likelihood of accepting worse states.
 \end{itemize}
 
-\newpage
+\subsection{Local Beam Search (LBS)}
 
-\subsection{Local beam search (LBS)}
-
-Each iteration, LBS generates a set of new states from the current beam, and then selects the best $k$ states from the combination of the current beam and the new states to form the next beam. The process repeats until a goal state is found or a certain stopping criterion is met.
+Local beam search keeps track of $k$ states instead of a single one; this set of states is called the \textbf{beam}, and it initially contains $k$ randomly generated states. At each iteration, LBS generates all the successors of all the states in the beam: if one of them is a goal, the search halts, otherwise the best $k$ successors, chosen among all of them, form the next beam. The process repeats until a goal state is found or a stopping criterion is met. Since the $k$ states are chosen from a single pool, LBS is not the same as running $k$ independent searches: a state with many good successors can fill most of the next beam, while the states with bad successors are dropped.
 
 \begin{center}
     \textbf{The problem is that the states converge in the same region of the search space.}

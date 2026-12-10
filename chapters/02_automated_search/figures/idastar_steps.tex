@@ -1,0 +1,23 @@
+% Pruned nodes are generated but have f above the bound of the iteration
+\searchcoststrue
+\searchheuristictrue
+\begin{tikzpicture}[state A/.style=expanded, state B/.style=frontier, state C/.style=frontier]
+  \steptitle{Iteration 1: bound 4}
+  \searchtree
+  \searchnote{pruned: B (7), C (5)\\next bound: 5}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[state A/.style=expanded, state B/.style=frontier, state C/.style=expanded,
+    state F/.style=frontier, state G/.style=frontier]
+  \steptitle{Iteration 2: bound 5}
+  \searchtree
+  \searchnote{pruned: B (7), F (8), G (6)\\next bound: 6}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[state A/.style=expanded, state B/.style=frontier, state C/.style=expanded,
+    state F/.style=frontier, state G/.style=expanded]
+  \steptitle{Iteration 3: bound 6}
+  \searchtree
+  \searchnote{pruned: B (7), F (8)\\G is a goal, cost 6}
+\end{tikzpicture}
+
+\medskip
+\searchlegend[expanded/expanded, frontier/{pruned, $f >$ bound}, unexplored/not generated yet, goal ring/goal]

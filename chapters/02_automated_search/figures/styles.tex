@@ -1,0 +1,105 @@
+% Styles and macros of the search examples, built on the shared ones in preamble/tikz.tex
+
+\newif\ifsearchcosts  % show the step costs on the edges of the example tree
+\newif\ifsearchheuristic  % show the heuristic values and the goals of the example tree
+
+\tikzset{
+  search node/.style={circle, minimum size=6mm, inner sep=0pt, line width=0.6pt,
+    font=\footnotesize\bfseries},
+  unexplored/.style={search node, draw=chapter300, dashed, fill=white, text=chapter300},
+  frontier/.style={search node, draw=chapter900, fill=chapter200, text=chapter900},
+  expanded/.style={search node, draw=chapter900, fill=chapter700, text=white},
+  search edge/.style={draw=chapter300, line width=0.6pt},
+  cost/.style={font=\scriptsize, text=chapter900, inner sep=1pt},
+  depth limit/.style={draw=chapter500, dashed, line width=0.6pt},
+  cell/.style={draw=chapter900, fill=chapter100, line width=0.6pt, minimum height=6mm,
+    minimum width=7mm, inner sep=1pt, font=\footnotesize\bfseries, text=chapter900},
+  cell tag/.style={font=\scriptsize, text=chapter700},
+  step title/.style={font=\small\bfseries, text=chapter900},
+  forgotten/.style={search node, draw=chapter500, dashed, fill=chapter50, text=chapter500},
+  heuristic/.style={font=\scriptsize, text=chapter700, inner sep=3pt},
+  goal ring/.style={circle, draw=chapter900, line width=0.6pt, minimum size=8mm, inner sep=0pt},
+  note/.style={font=\scriptsize, text=chapter900, align=center},
+  legend label/.style={cell tag, font=\footnotesize, text height=1.5ex, text depth=0.25ex},
+  % Every node of the example tree is unexplored, unless a step says otherwise
+  state A/.style={unexplored}, state B/.style={unexplored}, state C/.style={unexplored},
+  state D/.style={unexplored}, state E/.style={unexplored}, state F/.style={unexplored},
+  state G/.style={unexplored}, state H/.style={unexplored}, state I/.style={unexplored},
+}
+
+% \setheuristic{<h(A)>}...{<h(I)>} sets the heuristic values shown on the example tree
+\newcommand{\setheuristic}[9]{%
+  \def\heuristicA{#1}\def\heuristicB{#2}\def\heuristicC{#3}%
+  \def\heuristicD{#4}\def\heuristicE{#5}\def\heuristicF{#6}%
+  \def\heuristicG{#7}\def\heuristicH{#8}\def\heuristicI{#9}%
+}
+\setheuristic{4}{3}{4}{5}{0}{5}{0}{3}{4}
+
+% Goal nodes of the example tree, marked when the heuristic is shown
+\newcommand{\searchgoals}{E, G}
+
+% \searchtree draws the example tree, the style of each node comes from the keys
+% state A ... state I, so a step only lists the nodes that are expanded or in the frontier
+\newcommand{\searchtree}{%
+  \node[state A] (A) at (0, 0) {A};
+  \node[state B] (B) at (-1.1, -1.1) {B};
+  \node[state C] (C) at (1.1, -1.1) {C};
+  \node[state D] (D) at (-1.65, -2.2) {D};
+  \node[state E] (E) at (-0.55, -2.2) {E};
+  \node[state F] (F) at (0.55, -2.2) {F};
+  \node[state G] (G) at (1.65, -2.2) {G};
+  \node[state H] (H) at (-2.05, -3.3) {H};
+  \node[state I] (I) at (-1.25, -3.3) {I};
+  \foreach \parent/\child in {A/B, A/C, B/D, B/E, C/F, C/G, D/H, D/I}
+    \draw[search edge] (\parent) -- (\child);
+  \ifsearchcosts
+    \foreach \parent/\child/\cost/\side in {A/B/4/above left, A/C/1/above right,
+        B/D/1/left, B/E/3/right, C/F/2/left, C/G/5/right, D/H/2/left, D/I/1/right}
+      \path (\parent) -- node[cost, \side] {$\cost$} (\child);
+  \fi
+  \ifsearchheuristic
+    \foreach \name/\side/\attach in {A/east/west, B/west/east, C/east/west, D/west/east,
+        E/south/north, F/south/north, G/south/north, H/south/north, I/south/north}
+      \node[heuristic, anchor=\attach] at (\name.\side) {$h{=}\csname heuristic\name\endcsname$};
+    \foreach \name in \searchgoals
+      \node[goal ring] at (\name) {};
+  \fi
+}
+
+% \steptitle{<text>} writes the title of a step above the tree
+\newcommand{\steptitle}[1]{\node[step title] at (0, 0.8) {#1};}
+
+% \depthlimit{<l>} draws the depth limit l below the nodes at depth l
+\newcommand{\depthlimit}[1]{%
+  \draw[depth limit] (-2.4, {-1.1 * #1 - 0.55}) -- (2.4, {-1.1 * #1 - 0.55})
+    node[cost, below left] {$l = #1$};
+}
+
+% \cells[<cell width in cm>]{<items>}{<tag of the first cell>}{<tag of the last cell>} draws a
+% row of cells below the tree, used for the frontier (queue, stack, priority queue) or a visit order
+\newcommand{\cells}[4][0.7]{%
+  \if\relax\detokenize{#2}\relax
+    \node[cell tag] at (0, -4.5) {empty};
+  \else
+    \def\cellcount{0}%
+    \foreach \element in {#2} {\xdef\cellcount{\the\numexpr\cellcount + 1\relax}}%
+    \foreach \element [count=\i] in {#2}
+      \node[cell, minimum width=#1cm] (cell \i) at ({#1 * (\i - (\cellcount + 1) / 2)}, -4.5) {\element};
+    \node[cell tag, anchor=east] at (cell 1.west) {#3};
+    \node[cell tag, anchor=west] at (cell \cellcount.east) {#4};
+  \fi
+}
+
+% \searchnote{<text>} writes a short explanation below the tree, in place of the cells
+\newcommand{\searchnote}[1]{\node[note] at (0, -4.6) {#1};}
+
+% \searchlegend[<style/description, ...>] explains the node styles, placed below the steps of a figure
+\newcommand{\searchlegend}[1][expanded/expanded, frontier/frontier, unexplored/not generated yet]{%
+  \begin{tikzpicture}
+    \node[inner sep=0pt] (legend) at (0, 0) {};
+    \foreach \sample/\description in {#1} {
+      \node[\sample, anchor=west] (sample) at ([xshift=5mm] legend.east) {};
+      \node[legend label, anchor=west] (legend) at ([xshift=1mm] sample.east) {\description};
+    }
+  \end{tikzpicture}%
+}

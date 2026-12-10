@@ -1,0 +1,25 @@
+% Each panel is a whole iteration, the cells show the order in which the nodes are visited
+\begin{tikzpicture}[state A/.style=expanded, state B/.style=expanded, state C/.style=expanded]
+  \steptitle{Iteration 1: $l = 1$}
+  \searchtree
+  \depthlimit{1}
+  \cells[0.5]{A, B, C}{}{}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[state A/.style=expanded, state B/.style=expanded, state C/.style=expanded,
+    state D/.style=expanded, state E/.style=expanded, state F/.style=expanded, state G/.style=expanded]
+  \steptitle{Iteration 2: $l = 2$}
+  \searchtree
+  \depthlimit{2}
+  \cells[0.5]{A, B, D, E, C, F, G}{}{}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[state A/.style=expanded, state B/.style=expanded, state C/.style=expanded,
+    state D/.style=expanded, state E/.style=expanded, state F/.style=expanded, state G/.style=expanded,
+    state H/.style=expanded, state I/.style=expanded]
+  \steptitle{Iteration 3: $l = 3$}
+  \searchtree
+  \depthlimit{3}
+  \cells[0.5]{A, B, D, H, I, E, C, F, G}{}{}
+\end{tikzpicture}
+
+\medskip
+\searchlegend

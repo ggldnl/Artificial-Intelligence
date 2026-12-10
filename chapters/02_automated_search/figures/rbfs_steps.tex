@@ -1,0 +1,25 @@
+% A heuristic with h(B) = 1 and h(C) = 3, so that RBFS has to back up
+\searchcoststrue
+\searchheuristictrue
+\setheuristic{4}{1}{3}{5}{0}{5}{0}{3}{4}
+\begin{tikzpicture}[state A/.style=expanded, state B/.style=frontier, state C/.style=frontier]
+  \steptitle{Step 1: expand A}
+  \searchtree
+  \searchnote{limit $\infty$, best child C (4)\\alternative B (5)}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[state A/.style=expanded, state B/.style=frontier, state C/.style=expanded,
+    state F/.style=frontier, state G/.style=frontier]
+  \steptitle{Step 2: expand C}
+  \searchtree
+  \searchnote{limit 5, best child G (6) $> 5$\\back up $f(C) = 6$}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[state A/.style=expanded, state B/.style=expanded, state C/.style=frontier,
+    state D/.style=frontier, state E/.style=frontier, state F/.style=forgotten,
+    state G/.style=forgotten]
+  \steptitle{Step 3: expand B}
+  \searchtree
+  \searchnote{limit 6, best child E (7) $> 6$\\back up $f(B) = 7$}
+\end{tikzpicture}
+
+\medskip
+\searchlegend[expanded/expanded, frontier/generated, forgotten/forgotten, unexplored/not generated yet, goal ring/goal]

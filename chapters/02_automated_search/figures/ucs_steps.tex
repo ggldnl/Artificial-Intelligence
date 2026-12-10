@@ -1,0 +1,23 @@
+% Frontier cells show node and path cost g, sorted by g
+\searchcoststrue
+\begin{tikzpicture}[state A/.style=expanded, state B/.style=frontier, state C/.style=frontier]
+  \steptitle{Step 1: expand A}
+  \searchtree
+  \cells[0.9]{C:1, B:4}{next}{}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[state A/.style=expanded, state B/.style=frontier, state C/.style=expanded,
+    state F/.style=frontier, state G/.style=frontier]
+  \steptitle{Step 2: expand C}
+  \searchtree
+  \cells[0.9]{F:3, B:4, G:6}{next}{}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[state A/.style=expanded, state B/.style=frontier, state C/.style=expanded,
+    state F/.style=expanded, state G/.style=frontier]
+  \steptitle{Step 3: expand F}
+  \searchtree
+  \cells[0.9]{B:4, G:6}{next}{}
+\end{tikzpicture}
+\searchcostsfalse
+
+\medskip
+\searchlegend

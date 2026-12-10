@@ -1,0 +1,26 @@
+% The memory holds three nodes, the cells show its content
+\searchcoststrue
+\searchheuristictrue
+\begin{tikzpicture}[baseline=0, state A/.style=expanded, state B/.style=frontier, state C/.style=frontier]
+  \steptitle{Step 1: expand A}
+  \searchtree
+  \cells{A, B, C}{memory}{}
+  \node[note, anchor=north] at (0, -5.0) {memory full};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[baseline=0, state A/.style=expanded, state B/.style=forgotten, state C/.style=expanded,
+    state F/.style=forgotten, state G/.style=frontier]
+  \steptitle{Step 2: expand C}
+  \searchtree
+  \cells{A, C, G}{memory}{}
+  \node[note, anchor=north] at (0, -5.0) {forget B (7), A keeps 7\\forget F (8), C keeps 8};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[baseline=0, state A/.style=expanded, state B/.style=forgotten, state C/.style=expanded,
+    state F/.style=forgotten, state G/.style=expanded]
+  \steptitle{Step 3: G is a goal}
+  \searchtree
+  \cells{A, C, G}{memory}{}
+  \node[note, anchor=north] at (0, -5.0) {solution A, C, G, cost 6};
+\end{tikzpicture}
+
+\medskip
+\searchlegend[expanded/expanded, frontier/frontier, forgotten/forgotten, unexplored/not generated yet, goal ring/goal]
