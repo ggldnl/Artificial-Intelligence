@@ -23,17 +23,24 @@
 \usepackage{graphicx}
 \usepackage[dvipsnames]{xcolor}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta, positioning, fit, backgrounds, calc}
+\usetikzlibrary{arrows.meta, positioning, fit, backgrounds, calc, shapes.geometric}
 
 % Boxed environments (examples, ...)
 \usepackage[most]{tcolorbox}
 
+% Floats placed exactly where they are written, with [H]
+\usepackage{float}
+
+% Pseudocode, algorithms are numbered per chapter
+\usepackage[chapter]{algorithm}
+\usepackage[noend]{algpseudocode}
+
 % Comment environment
 \usepackage{comment}
 
-% Bibliography
-\usepackage[backend=biber, style=numeric]{biblatex}
-\addbibresource{bibliography/references.bib}
+% Bibliography, disabled while nothing is cited: uncomment these two lines and \printbibliography in main.tex to use it
+% \usepackage[backend=biber, style=numeric]{biblatex}
+% \addbibresource{bibliography/references.bib}
 
 % Hyperlinks, must be loaded last
 \usepackage[hidelinks]{hyperref}

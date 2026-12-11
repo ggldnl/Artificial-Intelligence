@@ -1,0 +1,26 @@
+% MAX chooses a move, then a random event happens, then MIN chooses a move
+\begin{tikzpicture}[x=1.4cm, y=1.6cm]
+  \node[level label] at (-5.2, 0) {MAX};
+  \node[level label] at (-5.2, -1) {CHANCE};
+  \node[level label] at (-5.2, -2) {MIN};
+  \node[level label] at (-5.2, -3) {terminal};
+
+  \node[game max] (root) at (0, 0) {$1.9$};
+  \node[game chance] (chance 1) at (-2, -1) {$1.9$};
+  \node[game chance] (chance 2) at (2, -1) {$1.3$};
+  \foreach \value [count=\i] in {2, 1, 1, 4}
+    \node[game min] (min \i) at ({2 * \i - 5}, -2) {$\value$};
+  \foreach \value [count=\i] in {2, 3, 1, 4, 1, 5, 4, 6}
+    \node[game leaf] (leaf \i) at ({\i - 4.5}, -3) {$\value$};
+
+  \draw[game edge] (root) -- (chance 1);
+  \draw[game edge] (root) -- (chance 2);
+  \foreach \parent/\first/\second in {1/1/2, 2/3/4} {
+    \draw[game edge] (chance \parent) -- node[cost, above left] {$0.9$} (min \first);
+    \draw[game edge] (chance \parent) -- node[cost, above right] {$0.1$} (min \second);
+  }
+  \foreach \parent/\first/\second in {1/1/2, 2/3/4, 3/5/6, 4/7/8} {
+    \draw[game edge] (min \parent) -- (leaf \first);
+    \draw[game edge] (min \parent) -- (leaf \second);
+  }
+\end{tikzpicture}

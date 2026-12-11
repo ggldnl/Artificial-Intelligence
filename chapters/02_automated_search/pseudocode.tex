@@ -1,0 +1,303 @@
+% !TeX root = ../../main.tex
+% Pseudocode of the search algorithms, floats placed here so that none is split between pages
+
+\subsection{Uninformed search}
+
+\begin{algorithm}[H]
+    \caption{Breadth-first search}
+    \label{alg:bfs}
+    \begin{algorithmic}[1]
+        \Function{Breadth-First-Search}{$s_0$}
+            \State $\mathit{frontier} \gets$ a FIFO queue containing the path $[s_0]$
+            \State $\mathit{reached} \gets \{s_0\}$
+            \While{$\mathit{frontier}$ is not empty}
+                \State $p \gets \textsc{Pop}(\mathit{frontier})$
+                \If{$\textsc{IsGoal}(\textsc{Last}(p))$}
+                    \State \Return $p$
+                \EndIf
+                \ForAll{$(s', c) \in \textsc{Successors}(\textsc{Last}(p))$}
+                    \If{$s' \notin \mathit{reached}$}
+                        \State add $s'$ to $\mathit{reached}$
+                        \State $\textsc{Push}(\mathit{frontier}, p + s')$
+                    \EndIf
+                \EndFor
+            \EndWhile
+            \State \Return $\mathit{failure}$
+        \EndFunction
+    \end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+    \caption{Best-first search, ordered by an evaluation function $f$ of the paths, and uniform-cost search, which uses $f(p) = g(p)$}
+    \label{alg:ucs}
+    \begin{algorithmic}[1]
+        \Function{Best-First-Search}{$s_0, f$}
+            \State $\mathit{frontier} \gets$ a priority queue ordered by $f$, containing the path $[s_0]$
+            \State $\mathit{best}[s_0] \gets 0$ \Comment{cheapest cost found so far for each state}
+            \While{$\mathit{frontier}$ is not empty}
+                \State $p \gets \textsc{Pop}(\mathit{frontier})$ \Comment{the path with the lowest $f$}
+                \If{$\textsc{IsGoal}(\textsc{Last}(p))$}
+                    \State \Return $p$
+                \EndIf
+                \ForAll{$(s', c) \in \textsc{Successors}(\textsc{Last}(p))$}
+                    \If{$s'$ has no entry in $\mathit{best}$, or $g(p) + c < \mathit{best}[s']$}
+                        \State $\mathit{best}[s'] \gets g(p) + c$
+                        \State $\textsc{Push}(\mathit{frontier}, p + s')$
+                    \EndIf
+                \EndFor
+            \EndWhile
+            \State \Return $\mathit{failure}$
+        \EndFunction
+        \Statex
+        \Function{Uniform-Cost-Search}{$s_0$}
+            \State \Return \Call{Best-First-Search}{$s_0, f(p) = g(p)$}
+        \EndFunction
+    \end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+    \caption{Depth-first search}
+    \label{alg:dfs}
+    \begin{algorithmic}[1]
+        \Function{Depth-First-Search}{$s_0$}
+            \State $\mathit{frontier} \gets$ a LIFO stack containing the path $[s_0]$
+            \While{$\mathit{frontier}$ is not empty}
+                \State $p \gets \textsc{Pop}(\mathit{frontier})$
+                \If{$\textsc{IsGoal}(\textsc{Last}(p))$}
+                    \State \Return $p$
+                \EndIf
+                \ForAll{$(s', c) \in \textsc{Successors}(\textsc{Last}(p))$}
+                    \If{$s' \notin p$} \Comment{avoid loops along the path}
+                        \State $\textsc{Push}(\mathit{frontier}, p + s')$
+                    \EndIf
+                \EndFor
+            \EndWhile
+            \State \Return $\mathit{failure}$
+        \EndFunction
+    \end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+    \caption{Depth-limited and iterative-deepening search}
+    \label{alg:ids}
+    \begin{algorithmic}[1]
+        \Function{Depth-Limited-Search}{$p, l$}
+            \If{$\textsc{IsGoal}(\textsc{Last}(p))$}
+                \State \Return $p$
+            \EndIf
+            \If{$l = 0$}
+                \State \Return $\mathit{failure}$ \Comment{the depth limit is reached}
+            \EndIf
+            \ForAll{$(s', c) \in \textsc{Successors}(\textsc{Last}(p))$}
+                \If{$s' \notin p$}
+                    \State $\mathit{result} \gets \Call{Depth-Limited-Search}{p + s', l - 1}$
+                    \If{$\mathit{result} \neq \mathit{failure}$}
+                        \State \Return $\mathit{result}$
+                    \EndIf
+                \EndIf
+            \EndFor
+            \State \Return $\mathit{failure}$
+        \EndFunction
+        \Statex
+        \Function{Iterative-Deepening-Search}{$s_0$}
+            \For{$l = 1, 2, 3, \dots$}
+                \State $\mathit{result} \gets \Call{Depth-Limited-Search}{[s_0], l}$
+                \If{$\mathit{result} \neq \mathit{failure}$}
+                    \State \Return $\mathit{result}$
+                \EndIf
+            \EndFor
+        \EndFunction
+    \end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+    \caption{Bidirectional search, with a breadth-first search from the initial state $s_0$ and one from the goal state $s_g$}
+    \label{alg:bidirectional}
+    \begin{algorithmic}[1]
+        \Function{Bidirectional-Search}{$s_0, s_g$}
+            \State $\mathit{frontier}_F \gets$ a FIFO queue containing $s_0$, $\mathit{reached}_F \gets \{s_0\}$ \Comment{forward}
+            \State $\mathit{frontier}_B \gets$ a FIFO queue containing $s_g$, $\mathit{reached}_B \gets \{s_g\}$ \Comment{backward}
+            \While{$\mathit{frontier}_F$ and $\mathit{frontier}_B$ are not empty}
+                \ForAll{directions $d \in \{F, B\}$, with $\bar{d}$ the other one}
+                    \State $s \gets \textsc{Pop}(\mathit{frontier}_d)$
+                    \ForAll{$(s', c) \in \textsc{Successors}(s)$}
+                        \If{$s' \notin \mathit{reached}_d$}
+                            \State add $s'$ to $\mathit{reached}_d$, remembering that it was reached from $s$
+                            \If{$s' \in \mathit{reached}_{\bar{d}}$} \Comment{the two searches meet}
+                                \State \Return the path from $s_0$ to $s'$, followed by the path from $s'$ to $s_g$
+                            \EndIf
+                            \State $\textsc{Push}(\mathit{frontier}_d, s')$
+                        \EndIf
+                    \EndFor
+                \EndFor
+            \EndWhile
+            \State \Return $\mathit{failure}$
+        \EndFunction
+    \end{algorithmic}
+\end{algorithm}
+
+\subsection{Informed search}
+
+\begin{algorithm}[H]
+    \caption{Greedy best-first search and \texorpdfstring{A$^*$}{A*} search, built on the best-first search of Algorithm~\ref{alg:ucs}}
+    \label{alg:astar}
+    \begin{algorithmic}[1]
+        \Function{Greedy-Best-First-Search}{$s_0$}
+            \State \Return \Call{Best-First-Search}{$s_0, f(p) = h(\textsc{Last}(p))$}
+        \EndFunction
+        \Statex
+        \Function{A*-Search}{$s_0$}
+            \State \Return \Call{Best-First-Search}{$s_0, f(p) = g(p) + h(\textsc{Last}(p))$}
+        \EndFunction
+    \end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+    \caption{Iterative deepening \texorpdfstring{A$^*$}{A*}}
+    \label{alg:idastar}
+    \begin{algorithmic}[1]
+        \Function{IDA*}{$s_0$}
+            \State $\mathit{bound} \gets h(s_0)$
+            \Loop
+                \State $t \gets \Call{Bounded-Search}{[s_0], \mathit{bound}}$
+                \If{$t$ is a path}
+                    \State \Return $t$
+                \EndIf
+                \If{$t = \infty$}
+                    \State \Return $\mathit{failure}$
+                \EndIf
+                \State $\mathit{bound} \gets t$ \Comment{the lowest $f$ above the old bound}
+            \EndLoop
+        \EndFunction
+        \Statex
+        \Function{Bounded-Search}{$p, \mathit{bound}$} \Comment{a solution, or the lowest $f$ above $\mathit{bound}$}
+            \State $f \gets g(p) + h(\textsc{Last}(p))$
+            \If{$f > \mathit{bound}$}
+                \State \Return $f$ \Comment{pruned}
+            \EndIf
+            \If{$\textsc{IsGoal}(\textsc{Last}(p))$}
+                \State \Return $p$
+            \EndIf
+            \State $\mathit{lowest} \gets \infty$
+            \ForAll{$(s', c) \in \textsc{Successors}(\textsc{Last}(p))$ with $s' \notin p$}
+                \State $t \gets \Call{Bounded-Search}{p + s', \mathit{bound}}$
+                \If{$t$ is a path}
+                    \State \Return $t$
+                \EndIf
+                \State $\mathit{lowest} \gets \min(\mathit{lowest}, t)$
+            \EndFor
+            \State \Return $\mathit{lowest}$
+        \EndFunction
+    \end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+    \caption{Recursive best-first search, called as $\textsc{RBFS}([s_0], h(s_0), \infty)$}
+    \label{alg:rbfs}
+    \begin{algorithmic}[1]
+        \Function{RBFS}{$p, f_p, \mathit{limit}$} \Comment{a solution or $\mathit{failure}$, and a new value for $f_p$}
+            \If{$\textsc{IsGoal}(\textsc{Last}(p))$}
+                \State \Return $p, f_p$
+            \EndIf
+            \State $\mathit{children} \gets$ the paths $p + s'$, for $(s', c) \in \textsc{Successors}(\textsc{Last}(p))$ with $s' \notin p$
+            \If{$\mathit{children}$ is empty}
+                \State \Return $\mathit{failure}, \infty$
+            \EndIf
+            \ForAll{$q \in \mathit{children}$}
+                \State $f[q] \gets \max(g(q) + h(\textsc{Last}(q)), f_p)$ \Comment{pathmax}
+            \EndFor
+            \Loop
+                \State $\mathit{best} \gets$ the child with the lowest $f$
+                \If{$f[\mathit{best}] > \mathit{limit}$ or $f[\mathit{best}] = \infty$}
+                    \State \Return $\mathit{failure}, f[\mathit{best}]$ \Comment{back up the best $f$}
+                \EndIf
+                \State $\mathit{alternative} \gets$ the second lowest $f$ among the children, or $\infty$
+                \State $\mathit{result}, f[\mathit{best}] \gets \Call{RBFS}{\mathit{best}, f[\mathit{best}], \min(\mathit{limit}, \mathit{alternative})}$
+                \If{$\mathit{result} \neq \mathit{failure}$}
+                    \State \Return $\mathit{result}, f[\mathit{best}]$
+                \EndIf
+            \EndLoop
+        \EndFunction
+    \end{algorithmic}
+\end{algorithm}
+
+\subsection{Local search}
+
+\begin{algorithm}[H]
+    \caption{Hill climbing, in its steepest-ascent version}
+    \label{alg:hill-climbing}
+    \begin{algorithmic}[1]
+        \Function{Hill-Climbing}{$s_0$}
+            \State $\mathit{current} \gets s_0$
+            \Loop
+                \State $\mathit{best} \gets$ the state in $\textsc{Neighbours}(\mathit{current})$ with the highest $\textsc{Value}$
+                \If{$\textsc{Value}(\mathit{best}) \leq \textsc{Value}(\mathit{current})$}
+                    \State \Return $\mathit{current}$ \Comment{a local maximum}
+                \EndIf
+                \State $\mathit{current} \gets \mathit{best}$
+            \EndLoop
+        \EndFunction
+    \end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+    \caption{Simulated annealing, where $\mathit{schedule}(t)$ gives the temperature at step $t$}
+    \label{alg:simulated-annealing}
+    \begin{algorithmic}[1]
+        \Function{Simulated-Annealing}{$s_0, \mathit{schedule}$}
+            \State $\mathit{current} \gets s_0$
+            \For{$t = 1, 2, 3, \dots$}
+                \State $T \gets \mathit{schedule}(t)$
+                \If{$T = 0$}
+                    \State \Return $\mathit{current}$
+                \EndIf
+                \State $\mathit{next} \gets$ a random state in $\textsc{Neighbours}(\mathit{current})$
+                \State $\Delta E \gets \textsc{Value}(\mathit{next}) - \textsc{Value}(\mathit{current})$
+                \If{$\Delta E > 0$}
+                    \State $\mathit{current} \gets \mathit{next}$
+                \Else
+                    \State $\mathit{current} \gets \mathit{next}$ only with probability $e^{\Delta E / T}$
+                \EndIf
+            \EndFor
+        \EndFunction
+    \end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+    \caption{Local beam search}
+    \label{alg:local-beam}
+    \begin{algorithmic}[1]
+        \Function{Local-Beam-Search}{$k$}
+            \State $\mathit{beam} \gets k$ random states
+            \Repeat
+                \State $\mathit{successors} \gets$ the neighbours of all the states in $\mathit{beam}$
+                \If{a state $s \in \mathit{successors}$ is a goal}
+                    \State \Return $s$
+                \EndIf
+                \State $\mathit{beam} \gets$ the $k$ states in $\mathit{successors}$ with the highest $\textsc{Value}$
+            \Until{a stopping criterion is met}
+            \State \Return the state in $\mathit{beam}$ with the highest $\textsc{Value}$
+        \EndFunction
+    \end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+    \caption{Genetic algorithm, where individuals are strings of $n$ genes}
+    \label{alg:genetic}
+    \begin{algorithmic}[1]
+        \Function{Genetic-Algorithm}{$\mathit{population}, \textsc{Fitness}$}
+            \Repeat
+                \State $\mathit{children} \gets$ an empty population
+                \For{$i = 1, \dots, |\mathit{population}|$}
+                    \State $x, y \gets$ two individuals, chosen with probability proportional to $\textsc{Fitness}$
+                    \State $c \gets$ a random cut point between $1$ and $n - 1$
+                    \State $\mathit{child} \gets x[1..c] + y[c + 1..n]$ \Comment{crossover}
+                    \State with a small probability, change a random gene of $\mathit{child}$ \Comment{mutation}
+                    \State add $\mathit{child}$ to $\mathit{children}$
+                \EndFor
+                \State $\mathit{population} \gets \mathit{children}$
+            \Until{an individual is fit enough, or enough generations have passed}
+            \State \Return the individual in $\mathit{population}$ with the highest $\textsc{Fitness}$
+        \EndFunction
+    \end{algorithmic}
+\end{algorithm}

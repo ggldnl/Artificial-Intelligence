@@ -1,0 +1,29 @@
+% Same tree as the minimax example, pruned nodes and edges are dashed
+\begin{tikzpicture}[x=1.4cm, y=1.6cm]
+  \node[level label] at (-5.2, 0) {MAX};
+  \node[level label] at (-5.2, -1) {MIN};
+  \node[level label] at (-5.2, -2) {MAX};
+  \node[level label] at (-5.2, -3) {terminal};
+
+  \node[game max] (root) at (0, 0) {$8$};
+  \node[game min] (min 1) at (-2, -1) {$8$};
+  \node[game min] (min 2) at (2, -1) {$\leq 2$};
+  \node[game max] (max 1) at (-3, -2) {$8$};
+  \node[game max] (max 2) at (-1, -2) {$\geq 9$};
+  \node[game max] (max 3) at (1, -2) {$2$};
+  \node[game max, game pruned] (max 4) at (3, -2) {};
+
+  \foreach \value/\style [count=\i] in {4/, 8/, 9/, 3/game pruned, 2/, -2/, 9/game pruned, -1/game pruned}
+    \node[game leaf, \style] (leaf \i) at ({\i - 4.5}, -3) {$\value$};
+
+  \foreach \parent/\child in {root/min 1, root/min 2, min 1/max 1, min 1/max 2, min 2/max 3,
+      max 1/leaf 1, max 1/leaf 2, max 2/leaf 3, max 3/leaf 5, max 3/leaf 6}
+    \draw[game edge] (\parent) -- (\child);
+  \foreach \parent/\child in {min 2/max 4, max 2/leaf 4, max 4/leaf 7, max 4/leaf 8}
+    \draw[pruned edge] (\parent) -- (\child);
+
+  \node[cell tag, font=\footnotesize, align=left, anchor=south west] at ([xshift=1mm] max 2.north east)
+    {$9 \geq \beta = 8$\\prune};
+  \node[cell tag, font=\footnotesize, align=left, anchor=west] at ([xshift=2mm] min 2.east)
+    {$2 \leq \alpha = 8$\\prune};
+\end{tikzpicture}

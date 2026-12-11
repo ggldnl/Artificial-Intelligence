@@ -15,4 +15,31 @@
   feedback/.style={flow, dashed},
   flow label/.style={font=\footnotesize\bfseries, text=chapter900, align=center},
   junction/.style={circle, fill=chapter900, inner sep=0pt, minimum size=3pt},
+  % Small nodes of search trees, by state of the search
+  search node/.style={circle, minimum size=6mm, inner sep=0pt, line width=0.6pt,
+    font=\footnotesize\bfseries},
+  unexplored/.style={search node, draw=chapter300, dashed, fill=white, text=chapter300},
+  frontier/.style={search node, draw=chapter900, fill=chapter200, text=chapter900},
+  expanded/.style={search node, draw=chapter900, fill=chapter700, text=white},
+  search edge/.style={draw=chapter300, line width=0.6pt},
+  % Small labels of trees: edge costs, notes, titles of the steps and legends
+  cost/.style={font=\scriptsize, text=chapter900, inner sep=1pt},
+  cell tag/.style={font=\scriptsize, text=chapter700},
+  note/.style={font=\scriptsize, text=chapter900, align=center},
+  step title/.style={font=\small\bfseries, text=chapter900},
+  legend label/.style={cell tag, font=\footnotesize, text height=1.5ex, text depth=0.25ex},
+}
+
+% \steptitle{<text>} writes the title of a step above a tree whose root is at the origin
+\newcommand{\steptitle}[1]{\node[step title] at (0, 0.8) {#1};}
+
+% \searchlegend[<style/description, ...>] explains the node styles, placed below the steps of a figure
+\newcommand{\searchlegend}[1][expanded/expanded, frontier/frontier, unexplored/not generated yet]{%
+  \begin{tikzpicture}
+    \node[inner sep=0pt] (legend) at (0, 0) {};
+    \foreach \sample/\description in {#1} {
+      \node[\sample, anchor=west] (sample) at ([xshift=5mm] legend.east) {};
+      \node[legend label, anchor=west] (legend) at ([xshift=1mm] sample.east) {\description};
+    }
+  \end{tikzpicture}%
 }

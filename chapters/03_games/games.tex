@@ -1,123 +1,155 @@
-\documentclass{article}
-\usepackage{graphicx} % Required for inserting images
+% !TeX root = ../../main.tex
 
-% preserve indentation in pseudocode
-\usepackage{listings}
-
-\title{Games}
-\author{Daniel Gigliotti}
-\date{}
-
-\begin{document}
-
-\maketitle
-
-\section{Games}
+\chapter{Games}
+\label{ch:games}
+\usechapterpalette{games}
+\input{chapters/03_games/figures/styles}
 
 Games have played a pivotal role in the development of artificial intelligence by providing structured environments for testing and advancing AI algorithms and techniques. In the context of AI, games refer to various types of competitive and strategic activities where multiple players or agents interact according to predefined rules. These interactions make games an excellent domain to study decision-making, planning, reasoning, and optimization.
 
-\section{Minmax}
+\section{Games as search problems}
+\label{sec:games-as-search}
 
-The most common search technique in game playing is the minmax algorithm. 
-It is a depth-first, depth-limited, general-purpose search procedure, but it can be used in games to determine the optimal decision to make in an adversarial setting. An adversarial game is a game in which you and your opponent have opposite goals: your goal is for you to win and for your opponent to lose, your opponent's goal is for them to win and for you to loose. Using the minmax algorithm we suppose both players are playing optimally: playing optimally is about ensuring the best outcome for yourself even in the worst case scenario. \\
+In Chapter~\ref{ch:automated-search} the agent was the only one acting in the environment. In \textbf{adversarial search}, other agents act in the same environment and have conflicting goals: these problems are known as \textbf{games}. The classic setting is a game between two players who move in turns, which is \textbf{deterministic}, \textbf{fully observable} and \textbf{zero-sum}: what a player gains is exactly what the other one loses, as in chess or tic-tac-toe.
 
-The central idea behind the minmax algorithm is to create a game tree that represents all possible moves and counter-moves, up to a certain depth, from the current game state. Each node in the tree represents a game state, and the edges represent possible moves that lead to subsequent game states. The leaves of the tree are evaluated using a heuristic function that estimates the desirability of the final outcomes from that state.
+A game can be defined as a search problem with the following elements:
 
-\newpage
+\begin{itemize}
+    \item $s_0$: the initial state;
+    \item $\textsc{Player}(s)$: the player who has to move in state $s$;
+    \item $\textsc{Actions}(s)$: the set of legal moves in state $s$;
+    \item $\textsc{Result}(s, a)$: the state reached by playing move $a$ in state $s$;
+    \item $\textsc{Terminal}(s)$: true when the game is over in state $s$, because a player won or no moves are left;
+    \item $\textsc{Utility}(s)$: the final numeric value of a terminal state $s$, for example $+1$ for a win, $0$ for a draw and $-1$ for a loss.
+\end{itemize}
 
-Here's how the minmax algorithm works:
+Since the game is zero-sum, a single utility value describes the outcome for both players: one of them tries to maximize it, the other one tries to minimize it. The initial state, $\textsc{Actions}$ and $\textsc{Result}$ define the \textbf{game tree}, in which nodes are game states and edges are moves; each level of the tree, where one of the two players moves, is called a \textbf{ply}.
+
+\clearpage
+
+\section{Minimax}
+\label{sec:minimax}
+
+Minimax is the most common search technique in game playing. It determines the optimal move for a player in an \textbf{adversarial game}, a game in which the two players have opposite goals, such as chess, checkers, tic-tac-toe or Go. The two players are called \textbf{MAX} and \textbf{MIN}: MAX tries to maximize the utility of the game, MIN tries to minimize it. Minimax assumes that both players play optimally, and playing optimally means ensuring the best outcome for yourself even in the worst case.
+
+The \textbf{minimax value} of a state is the utility of that state for MAX, assuming that both players play optimally from there to the end of the game:
+
+\begin{equation}
+    \textsc{Minimax}(s) =
+    \begin{cases}
+        \textsc{Utility}(s) & \text{if } s \text{ is terminal} \\
+        \max_{a \in \textsc{Actions}(s)} \textsc{Minimax}(\textsc{Result}(s, a)) & \text{if MAX moves in } s \\
+        \min_{a \in \textsc{Actions}(s)} \textsc{Minimax}(\textsc{Result}(s, a)) & \text{if MIN moves in } s
+    \end{cases}
+\end{equation}
+
+The algorithm computes it with a depth-first recursion (Algorithm~\ref{alg:minimax}): it goes down to the terminal states, evaluates them with the utility function and then \textbf{backs up} the values towards the root. A MAX node takes the maximum value of its children, a MIN node the minimum. At the root, MAX chooses the move that leads to the child with the highest value. In Figure~\ref{fig:minimax-tree}, the MAX nodes of the third level take the values 8, 9, 2 and 9; the two MIN nodes take $\min(8, 9) = 8$ and $\min(2, 9) = 2$, and the root takes $\max(8, 2) = 8$, so the best move for MAX is the one on the left. If MIN does not play optimally, MAX can only obtain a higher value.
+
+\begin{figure}[H]
+    \centering
+    \input{chapters/03_games/figures/minimax_tree}
+    \caption{A minimax game tree. The values of the terminal states are backed up to the root: MAX nodes take the maximum of their children, MIN nodes the minimum.}
+    \label{fig:minimax-tree}
+\end{figure}
+
+Minimax is complete if the game tree is finite, and optimal against an optimal opponent. Since it explores the whole game tree depth-first, its time complexity is $O(b^m)$ and its space complexity is $O(bm)$, where $b$ is the number of legal moves in each state and $m$ the maximum depth of the tree.
+
+\textbf{Cutting off the search.} The number of states minimax has to examine is exponential in the depth of the tree, and for real games the game tree is far too large: chess has about 35 legal moves in each state and a game often lasts 80 plies, so the tree has about $35^{80} \approx 10^{123}$ nodes. The search is then cut off at a fixed depth, and the states at the cutoff are evaluated with an \textbf{evaluation function} $\textsc{Eval}(s)$, a heuristic estimate of the utility of $s$; in chess, for example, a weighted sum of the pieces of each player. The quality of the decisions depends on the evaluation function, which should order the states as the true utility does and be fast to compute.
+
+\clearpage
+
+\section{Alpha-beta pruning}
+\label{sec:alpha-beta}
+
+Minimax visits the whole game tree, but many branches cannot influence the final decision. \textbf{Alpha-beta pruning} (Algorithm~\ref{alg:alpha-beta}) computes the same decision as minimax while skipping these branches. It keeps two bounds along the current path:
+
+\begin{itemize}
+    \item $\alpha$: the value of the best choice found so far for MAX, that is the highest value; initially $-\infty$;
+    \item $\beta$: the value of the best choice found so far for MIN, that is the lowest value; initially $+\infty$.
+\end{itemize}
+
+A MAX node updates $\alpha$, a MIN node updates $\beta$, and the remaining children of a node are pruned as soon as $\alpha \geq \beta$: the player who moves above this node already has a better alternative, so the game will never reach it.
+
+In Figure~\ref{fig:alpha-beta-tree}, the left MIN node gets the value 8 from its first child, so $\beta = 8$ while exploring the second one. The first leaf of the second child is worth 9, so that MAX node is worth at least 9 and MIN will never choose it: the leaf with value 3 is pruned. Back at the root, $\alpha = 8$. The first child of the right MIN node is worth 2, so the MIN node is worth at most 2, less than the 8 that MAX already obtains on the left: the whole second subtree is pruned. The decision is the same as in Figure~\ref{fig:minimax-tree}, with three terminal states fewer to evaluate.
+
+\begin{figure}[H]
+    \centering
+    \input{chapters/03_games/figures/alpha_beta_tree}
+    \caption{Alpha-beta pruning on the tree of Figure~\ref{fig:minimax-tree}. Dashed nodes and edges are pruned, the bounds next to the nodes show why.}
+    \label{fig:alpha-beta-tree}
+\end{figure}
+
+The effectiveness of the pruning depends on the order in which moves are examined. If the best moves are always examined first, alpha-beta examines $O(b^{m/2})$ nodes instead of $O(b^m)$: in the same time it can search twice as deep as minimax. With moves in random order it examines about $O(b^{3m/4})$ nodes. Good orderings come from heuristics, such as trying captures first in chess, or from the results of a previous, shallower search. This makes alpha-beta particularly valuable in games with a large branching factor, such as chess.
+
+\clearpage
+
+\section{Monte Carlo tree search (MCTS)}
+\label{sec:mcts}
+
+Alpha-beta search needs a good evaluation function and a branching factor small enough to search deep. In games like Go neither holds: the first move has 361 alternatives, and good evaluation functions are hard to write. MCTS does not use an evaluation function: it estimates the value of a state with \textbf{playouts} (or rollouts), simulations of whole games from that state in which the moves are chosen by a \textbf{playout policy}, either random or based on a fast heuristic. The value of a state is estimated as the fraction of the playouts through it that end in a win. The name comes from \textbf{Monte Carlo} methods, which estimate a quantity by random sampling; since the playouts choose the moves of both players, MCTS effectively plays against itself.
+
+MCTS grows a search tree in which each node $n$ stores the number of playouts through it, $N(n)$, and the number of those that were won, $U(n)$, by the player who made the move leading to $n$. Each iteration has four phases, shown in Figure~\ref{fig:mcts-phases} and in Algorithm~\ref{alg:mcts}:
 
 \begin{enumerate}
-    \item \textbf{Build the Game Tree}: Starting from the current game state, generate all possible moves and create a new node for each resulting game state. This process continues for a certain depth or until a terminal state (win, lose, or draw) is reached.
-    \item \textbf{Evaluate Terminal Nodes}: If a terminal state is reached, assign a value to that node based on the outcome of the game (e.g., +1 for a win, -1 for a loss, 0 for a draw).
-    \item \textbf{Propagate Values Upwards}: Backpropagate the values from the terminal nodes to their parent nodes. For nodes representing the current player's turn, choose the maximum value of its child nodes. For nodes representing the opponent's turn, choose the minimum value of its child nodes. This alternation of maximizing and minimizing gives the algorithm its name, minmax.
-    \item \textbf{Choose the Best Move}: Once the values have been propagated up to the root node, the algorithm chooses the move that corresponds to the child node with the highest value. This is the move that the current player should make to maximize their chances of winning.
+    \item \textbf{selection}: starting from the root, choose a child according to the \textbf{selection policy}, and repeat until reaching a node with moves not yet in the tree;
+    \item \textbf{expansion}: add a new child of that node to the tree;
+    \item \textbf{simulation}: perform a playout from the new node until a terminal state; the states of the playout are not stored in the tree;
+    \item \textbf{backpropagation}: update the nodes on the path from the new node to the root with the result of the playout: every node counts one more playout, and one more win if the player who moved into it won.
 \end{enumerate}
 
-The minmax algorithm assumes that both players play optimally, which means that the current player makes decisions to maximize their own outcome, while assuming that the opponent will make decisions to minimize the current player's outcome. However, in practice, the minmax algorithm can be computationally expensive, especially in complex games like chess, due to the exponential growth of the game tree.
+\begin{figure}[H]
+    \centering
+    \input{chapters/03_games/figures/mcts_phases}
+    \caption{One iteration of Monte Carlo tree search. Each node shows $U(n)/N(n)$, with the wins counted for the player who made the move leading to the node: MAX for the second level, MIN for the third. The playout ends with a win for MAX, so the counts of MAX increase on the second and fourth level, while only the playouts increase on the others.}
+    \label{fig:mcts-phases}
+\end{figure}
 
-To alleviate this issue, optimizations like Alpha-Beta Pruning are often applied. Alpha-Beta Pruning helps in reducing the number of nodes evaluated by eliminating branches that are guaranteed to be worse than previously evaluated alternatives.
+The selection policy balances \textbf{exploitation}, choosing nodes with a high win rate, and \textbf{exploration}, choosing nodes with few playouts, whose estimate is still uncertain. The most common policy, \textbf{UCT}, selects the child that maximizes
+\begin{equation}
+    \mathrm{UCB1}(n) = \frac{U(n)}{N(n)} + C \sqrt{\frac{\ln N(\textsc{Parent}(n))}{N(n)}}
+\end{equation}
+The first term is the win rate of $n$, the second term grows for nodes that were tried few times compared to their parent. The constant $C$ balances the two terms: theory suggests $\sqrt{2}$, in practice it is tuned for each game.
 
-\newpage
+The search stops after a fixed number of iterations or when the time is over, and plays the move with the most playouts, which is more reliable than the one with the highest win rate, possibly based on few playouts. MCTS can be stopped at any time and still return a move, it needs no evaluation function and it grows the tree mostly along the promising moves; with UCT, its estimates converge to the minimax values as the number of iterations grows. Its weakness is that a single move that changes the outcome of the game can be missed if the playouts rarely find it. Modern game-playing systems, such as AlphaGo and AlphaZero, combine MCTS with neural networks, which guide the selection and replace the random playouts with a learned evaluation of the states.
 
-\begin{lstlisting}
-minmax(s):
+\clearpage
 
-    if Terminal(s):
-        return Value(s)
+\section{Expectiminimax}
+\label{sec:expectiminimax}
 
-    if Player(s) == MAX:
-        value = -inf
-        for a in Actions(s):
-            value = max(value, minmax(Result(s, a)))
-        return value
+Many games include random events, such as rolling dice in backgammon. Their game trees contain \textbf{chance nodes} between the moves of the players: the branches of a chance node are the possible outcomes of the random event, each with its probability. Since the outcome is not known in advance, a state does not have a definite minimax value, but an \textbf{expected value}: the average over all the possible outcomes, weighted by their probability. Expectiminimax (Algorithm~\ref{alg:expectiminimax}) extends minimax with this case. Writing $E(s)$ for the expectiminimax value of $s$, and $r$ for a possible outcome of the random event:
 
-    if Player(s) == MIN:
-        value = inf
-        for a in Actions(s):
-            value = min(value, minmax(Result(s, a)))
-        return value 
-\end{lstlisting}
+\begin{equation}
+    E(s) =
+    \begin{cases}
+        \textsc{Utility}(s) & \text{if } s \text{ is terminal} \\
+        \max_{a} E(\textsc{Result}(s, a)) & \text{if MAX moves in } s \\
+        \min_{a} E(\textsc{Result}(s, a)) & \text{if MIN moves in } s \\
+        \sum_{r} P(r) \, E(\textsc{Result}(s, r)) & \text{if } s \text{ is a chance node}
+    \end{cases}
+\end{equation}
 
-\begin{itemize}
-    \item Terminal(state) will tell us if the state is terminal (no more moves left or one of the two players won);
-    \item Value(state) will assign a value to the state; the value should be something that the MAX player want to maximize and that the MIN player want to minimize;
-    \item Player(state) will tell us which player needs to do the move;
-    \item Actions(state) will tell us which actions are available to the player that must do the move;
-    \item Result(state, action) takes a state and an action and returns the new state resulted from applying the action to the old state. 
-\end{itemize}
+In Figure~\ref{fig:expectiminimax-tree}, the MIN nodes take the values 2, 1, 1 and 4. The left chance node is worth $0.9 \cdot 2 + 0.1 \cdot 1 = 1.9$, the right one $0.9 \cdot 1 + 0.1 \cdot 4 = 1.3$, so MAX chooses the move on the left.
 
-The minmax algorithm is:
+\begin{figure}[H]
+    \centering
+    \input{chapters/03_games/figures/expectiminimax_tree}
+    \caption{An expectiminimax tree. The diamonds are chance nodes, with the probability of each outcome on its edge; they take the expected value of their children.}
+    \label{fig:expectiminimax-tree}
+\end{figure}
 
-\begin{itemize}
-    \item Complete (if the tree is finite)
-    \item Optimal (if both players play optimally)
-\end{itemize}
-
-and has:
-
-\begin{itemize}
-    \item Time complexity $O(b^m)$
-    \item Space complexity $O(bm)$ (depth-first exploration)
-\end{itemize}
-
-The problem with the minmax is that the number of states it has to examine is exponential in depth of the tree.
-
-\newpage
-
-\section{$\alpha-\beta$ pruning}
-
-Alpha-Beta Pruning is an optimization technique used in the minmax algorithm to significantly reduce the number of nodes that need to be evaluated in the search tree. It aims to improve the efficiency of the search process by eliminating branches of the game tree that are guaranteed to not affect the final decision. This optimization is particularly valuable in complex games with a large branching factor, such as chess or Go, where the full minmax algorithm would be computationally expensive.
-
-The basic idea of Alpha-Beta Pruning is to maintain two values at each node of the game tree:
+Chance nodes have two important consequences:
 
 \begin{itemize}
-    \item \textbf{Alpha}: The best value that the maximizing player has found so far along the path from the root to the current node.
-    \item \textbf{Beta}: The best value that the minimizing player has found so far along the same path.
+    \item the evaluation function must be a positive linear transformation of the expected utility: in minimax only the order of the values matters, while here a transformation that keeps the order can still change the averages, and so the decision;
+    \item the time complexity becomes $O(b^m n^m)$, where $n$ is the number of distinct outcomes of a random event, so it is not possible to search deep: in backgammon $n = 21$ and $b$ is often around 20.
 \end{itemize}
 
-During the minmax search, when evaluating nodes, the algorithm compares the values of alpha and beta to determine whether certain branches of the tree can be pruned (ignored) without affecting the final decision.
+\clearpage
 
-\section{Monte Carlo Tree Search (MCTS)}
+\section{Pseudocode}
+\label{sec:games-pseudocode}
 
-The Monte Carlo Tree Search (MCTS) algorithm is a heuristic search technique used for decision-making in games and other domains with a large state space and uncertain outcomes. MCTS has gained significant popularity and success in various AI applications, particularly in playing complex games like Go, chess, and poker. It was introduced as a way to address some of the limitations of traditional search algorithms like Minimax, which struggle with high branching factors and vast state spaces. \\
+The algorithms use the functions that define a game in Section~\ref{sec:games-as-search}: $\textsc{Player}$, $\textsc{Actions}$, $\textsc{Result}$, $\textsc{Terminal}$ and $\textsc{Utility}$. $\textsc{Player}(s)$ returns MAX, MIN or, for expectiminimax, CHANCE.
 
-The algorithm iteratively does simulations (rollout) of complete games to estimate the heuristic values of moves using Monte Carlo simulations. It keeps playing against itself and compute the win percentage. 
-
-\begin{enumerate}
-    \item \textbf{Simulations (Rollouts) of Complete Games}:
-    MCTS simulates entire sequences of moves, referred to as \textbf{rollouts} or \textbf{playouts}, to evaluate the potential outcome of a given move. These simulations start from the current game state and proceed by selecting random moves for both players until a terminal state (win, lose, or draw) is reached. By performing these simulations, MCTS gains insight into the potential outcomes of various moves.
-    
-    \item \textbf{Estimating Heuristic Values of Moves}:
-    During each simulation, the final outcome of the game is used to estimate the value or quality of the moves made during the simulation. For example, if the simulation ends in a win for a specific player, that player's moves leading up to the win are considered favorable and are assigned a higher value. Similarly, if the simulation ends in a loss, those moves are assigned a lower value.
-    
-    \item \textbf{Monte Carlo Simulations}:
-    The term \textbf{Monte Carlo} refers to the statistical method of using random sampling to estimate results. In MCTS, Monte Carlo simulations involve performing a large number of random rollouts to approximate the probabilities of different outcomes based on the actions taken.
-    
-    \item \textbf{Self-Play and Win Percentage}:
-    MCTS often employs self-play, where it plays against itself during the simulations. By doing so, it explores a wide range of possible moves and counter-moves. During these self-play simulations, the algorithm records the win percentage of each move. For instance, if a certain move leads to a win in 70\% of the simulations, it's assigned a higher win percentage.
-\end{enumerate}
-
-MCTS is a form of \textbf{Reinforcement Learning}.
-
-\end{document}
+\input{chapters/03_games/pseudocode}

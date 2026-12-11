@@ -4,23 +4,12 @@
 \newif\ifsearchheuristic  % show the heuristic values and the goals of the example tree
 
 \tikzset{
-  search node/.style={circle, minimum size=6mm, inner sep=0pt, line width=0.6pt,
-    font=\footnotesize\bfseries},
-  unexplored/.style={search node, draw=chapter300, dashed, fill=white, text=chapter300},
-  frontier/.style={search node, draw=chapter900, fill=chapter200, text=chapter900},
-  expanded/.style={search node, draw=chapter900, fill=chapter700, text=white},
-  search edge/.style={draw=chapter300, line width=0.6pt},
-  cost/.style={font=\scriptsize, text=chapter900, inner sep=1pt},
   depth limit/.style={draw=chapter500, dashed, line width=0.6pt},
   cell/.style={draw=chapter900, fill=chapter100, line width=0.6pt, minimum height=6mm,
     minimum width=7mm, inner sep=1pt, font=\footnotesize\bfseries, text=chapter900},
-  cell tag/.style={font=\scriptsize, text=chapter700},
-  step title/.style={font=\small\bfseries, text=chapter900},
   forgotten/.style={search node, draw=chapter500, dashed, fill=chapter50, text=chapter500},
   heuristic/.style={font=\scriptsize, text=chapter700, inner sep=3pt},
   goal ring/.style={circle, draw=chapter900, line width=0.6pt, minimum size=8mm, inner sep=0pt},
-  note/.style={font=\scriptsize, text=chapter900, align=center},
-  legend label/.style={cell tag, font=\footnotesize, text height=1.5ex, text depth=0.25ex},
   % Every node of the example tree is unexplored, unless a step says otherwise
   state A/.style={unexplored}, state B/.style={unexplored}, state C/.style={unexplored},
   state D/.style={unexplored}, state E/.style={unexplored}, state F/.style={unexplored},
@@ -66,9 +55,6 @@
   \fi
 }
 
-% \steptitle{<text>} writes the title of a step above the tree
-\newcommand{\steptitle}[1]{\node[step title] at (0, 0.8) {#1};}
-
 % \depthlimit{<l>} draws the depth limit l below the nodes at depth l
 \newcommand{\depthlimit}[1]{%
   \draw[depth limit] (-2.4, {-1.1 * #1 - 0.55}) -- (2.4, {-1.1 * #1 - 0.55})
@@ -92,14 +78,3 @@
 
 % \searchnote{<text>} writes a short explanation below the tree, in place of the cells
 \newcommand{\searchnote}[1]{\node[note] at (0, -4.6) {#1};}
-
-% \searchlegend[<style/description, ...>] explains the node styles, placed below the steps of a figure
-\newcommand{\searchlegend}[1][expanded/expanded, frontier/frontier, unexplored/not generated yet]{%
-  \begin{tikzpicture}
-    \node[inner sep=0pt] (legend) at (0, 0) {};
-    \foreach \sample/\description in {#1} {
-      \node[\sample, anchor=west] (sample) at ([xshift=5mm] legend.east) {};
-      \node[legend label, anchor=west] (legend) at ([xshift=1mm] sample.east) {\description};
-    }
-  \end{tikzpicture}%
-}

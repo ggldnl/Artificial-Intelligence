@@ -1,0 +1,18 @@
+% Styles of the game trees, built on the shared ones in preamble/tikz.tex
+
+\tikzset{
+  % Values inside the nodes, terminal states as squares and chance nodes as diamonds
+  game max/.style={state, fill=chapter300, minimum size=9mm},
+  game min/.style={state, fill=chapter100, minimum size=9mm},
+  game chance/.style={diamond, aspect=1, draw=chapter900, fill=chapter50, line width=0.6pt,
+    font=\small\bfseries, text=chapter900, minimum size=11mm, inner sep=0pt},
+  game leaf/.style={rectangle, draw=chapter900, fill=white, line width=0.6pt,
+    font=\small\bfseries, text=chapter900, minimum size=7mm, inner sep=1pt},
+  game pruned/.style={draw=chapter300, dashed, fill=white, text=chapter300},
+  game edge/.style={draw=chapter900, line width=0.6pt},
+  pruned edge/.style={draw=chapter300, dashed, line width=0.6pt},
+  level label/.style={font=\footnotesize\bfseries, text=chapter700, anchor=east},
+  % Monte Carlo tree search: nodes show wins and playouts
+  mcts node/.style={minimum size=7.5mm, font=\scriptsize\bfseries},
+  new node/.style={search node, draw=chapter900, fill=white, text=chapter900},
+}

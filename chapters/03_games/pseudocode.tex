@@ -1,0 +1,103 @@
+% !TeX root = ../../main.tex
+% Pseudocode of the game algorithms, floats placed here so that none is split between pages
+
+\begin{algorithm}[H]
+    \caption{Minimax}
+    \label{alg:minimax}
+    \begin{algorithmic}[1]
+        \Function{Minimax-Decision}{$s$}
+            \State \Return the action $a \in \textsc{Actions}(s)$ with the highest \Call{Minimax}{$\textsc{Result}(s, a)$}
+        \EndFunction
+        \Statex
+        \Function{Minimax}{$s$}
+            \If{$\textsc{Terminal}(s)$}
+                \State \Return $\textsc{Utility}(s)$
+            \EndIf
+            \If{$\textsc{Player}(s) = \text{MAX}$}
+                \State \Return $\max_{a \in \textsc{Actions}(s)} \Call{Minimax}{\textsc{Result}(s, a)}$
+            \Else
+                \State \Return $\min_{a \in \textsc{Actions}(s)} \Call{Minimax}{\textsc{Result}(s, a)}$
+            \EndIf
+        \EndFunction
+    \end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+    \caption{Alpha-beta pruning, called on the current state $s$ with $\alpha = -\infty$ and $\beta = +\infty$}
+    \label{alg:alpha-beta}
+    \begin{algorithmic}[1]
+        \Function{Alpha-Beta}{$s, \alpha, \beta$}
+            \If{$\textsc{Terminal}(s)$}
+                \State \Return $\textsc{Utility}(s)$
+            \EndIf
+            \If{$\textsc{Player}(s) = \text{MAX}$}
+                \State $v \gets -\infty$
+                \ForAll{$a \in \textsc{Actions}(s)$}
+                    \State $v \gets \max(v, \Call{Alpha-Beta}{\textsc{Result}(s, a), \alpha, \beta})$
+                    \State $\alpha \gets \max(\alpha, v)$
+                    \If{$\alpha \geq \beta$}
+                        \State \textbf{break} \Comment{MIN will never let the game reach $s$}
+                    \EndIf
+                \EndFor
+            \Else
+                \State $v \gets +\infty$
+                \ForAll{$a \in \textsc{Actions}(s)$}
+                    \State $v \gets \min(v, \Call{Alpha-Beta}{\textsc{Result}(s, a), \alpha, \beta})$
+                    \State $\beta \gets \min(\beta, v)$
+                    \If{$\alpha \geq \beta$}
+                        \State \textbf{break} \Comment{MAX will never let the game reach $s$}
+                    \EndIf
+                \EndFor
+            \EndIf
+            \State \Return $v$
+        \EndFunction
+    \end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+    \caption{Monte Carlo tree search with the UCT selection policy and random playouts}
+    \label{alg:mcts}
+    \begin{algorithmic}[1]
+        \Function{Monte-Carlo-Tree-Search}{$s$}
+            \State $\mathit{root} \gets$ a tree with a single node for $s$
+            \While{there is time left}
+                \State $n \gets \mathit{root}$
+                \While{every move of $n$ is in the tree and $n$ has children} \Comment{selection}
+                    \State $n \gets$ the child of $n$ with the highest $\mathrm{UCB1}$
+                \EndWhile
+                \If{$n$ has a move $a$ that is not in the tree} \Comment{expansion}
+                    \State $n \gets$ a new child of $n$, for the state $\textsc{Result}(n.\mathit{state}, a)$
+                \EndIf
+                \State $s' \gets n.\mathit{state}$
+                \While{not $\textsc{Terminal}(s')$} \Comment{simulation}
+                    \State $s' \gets \textsc{Result}(s', a')$, with $a'$ a random action in $\textsc{Actions}(s')$
+                \EndWhile
+                \ForAll{nodes $m$ from $n$ up to the root} \Comment{backpropagation}
+                    \State $N(m) \gets N(m) + 1$
+                    \If{the player who made the move leading to $m$ wins in $s'$}
+                        \State $U(m) \gets U(m) + 1$
+                    \EndIf
+                \EndFor
+            \EndWhile
+            \State \Return the move leading to the child of $\mathit{root}$ with the highest $N$
+        \EndFunction
+    \end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+    \caption{Expectiminimax}
+    \label{alg:expectiminimax}
+    \begin{algorithmic}[1]
+        \Function{Expectiminimax}{$s$}
+            \If{$\textsc{Terminal}(s)$}
+                \State \Return $\textsc{Utility}(s)$
+            \ElsIf{$\textsc{Player}(s) = \text{MAX}$}
+                \State \Return $\max_{a \in \textsc{Actions}(s)} \Call{Expectiminimax}{\textsc{Result}(s, a)}$
+            \ElsIf{$\textsc{Player}(s) = \text{MIN}$}
+                \State \Return $\min_{a \in \textsc{Actions}(s)} \Call{Expectiminimax}{\textsc{Result}(s, a)}$
+            \Else \Comment{chance node, $r$ ranges over the outcomes}
+                \State \Return $\sum_{r} P(r) \cdot \Call{Expectiminimax}{\textsc{Result}(s, r)}$
+            \EndIf
+        \EndFunction
+    \end{algorithmic}
+\end{algorithm}

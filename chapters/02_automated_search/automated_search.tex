@@ -6,6 +6,8 @@
 \usechapterpalette{search}
 \input{chapters/02_automated_search/figures/styles}
 
+Search is the machinery a goal-based agent uses to decide what to do.
+
 \section{Problem solving agents}
 
 Search algorithms are one of the most important areas of Artificial Intelligence.
@@ -75,6 +77,8 @@ Finding the optimal solution entails proving optimality. This can be done by fin
     \neg\,\text{complete} \rightarrow \neg\,\text{optimal}
 \end{equation}
 
+\newpage
+
 \subsection{Types of search algorithms}
 
 Based on the search problem itself, we can classify the search strategies into:
@@ -88,8 +92,6 @@ Heuristic functions estimate the cost of the cheapest path from the current stat
 
 Informed search algorithms are generally more efficient than uninformed search algorithms because they can focus the search process on more promising areas of the search space. However, the quality of the solution found by an informed search algorithm depends on the accuracy of the heuristic function used.
 
-\newpage
-
 \section{Uninformed search}
 
 Algorithms have no additional information on the goal node other than the ones provided in the problem definition.
@@ -101,6 +103,8 @@ Algorithms have no additional information on the goal node other than the ones p
     \label{fig:uninformed-search}
 \end{figure}
 
+\clearpage
+
 \subsection{Breadth-first search (BFS)}
 
 The tree is explored looking first at the root node, then at all its neighbors, then at the next level neighbors and so on. This process continues until all the nodes in the tree have been explored.
@@ -111,12 +115,14 @@ The iterative implementation uses a \textbf{queue} (\textbf{FIFO} structure). It
     \textit{frontier = queue}
 \end{center}
 
-\begin{figure}[ht]
+\begin{figure}[H]
     \centering
     \input{chapters/02_automated_search/figures/bfs_steps}
     \caption{First three steps of breadth-first search, the frontier is a FIFO queue.}
     \label{fig:bfs-steps}
 \end{figure}
+
+\clearpage
 
 \subsection{Uniform-cost search (UCS)}
 
@@ -132,12 +138,14 @@ It is complete (if each step cost $\geq \epsilon$ i.e.\ there are no negative co
 
 When encountered a second time with a different cost, a node is also kept. We keep all the nodes we encounter if they are not in the visited list.
 
-\begin{figure}[ht]
+\begin{figure}[H]
     \centering
     \input{chapters/02_automated_search/figures/ucs_steps}
     \caption{First three steps of uniform-cost search, with the step costs on the edges. The frontier is a priority queue of nodes with their path cost $g$.}
     \label{fig:ucs-steps}
 \end{figure}
+
+\clearpage
 
 \subsection{Depth-first search (DFS)}
 
@@ -149,29 +157,33 @@ Depth-first search is a method for traversing a graph or tree data structure. Th
 
 It is NOT complete since it fails in infinite-depth spaces or spaces with loops. We can easily keep track of visited nodes and avoid re-expanding them, so the algorithm can be extended to support spaces with loops, but the problems with infinite-depth spaces persist. It is NOT optimal since it could miss some shallower solution going deeper and deeper. It occupies $O(b \cdot m)$ memory (only the current path) and finds a solution in the finite-depth space case in $O(b^m)$.
 
-\begin{figure}[ht]
+\begin{figure}[H]
     \centering
     \input{chapters/02_automated_search/figures/dfs_steps}
     \caption{First three steps of depth-first search, the frontier is a LIFO stack.}
     \label{fig:dfs-steps}
 \end{figure}
 
+\clearpage
+
 \subsection{Depth-limited search (DLS)}
 
 This search is like the Depth-first search but there is a limit in the tree's depth. In this way, the search process cannot continue infinitely. If there is not a solution in the subtree considered, the algorithm will not be able to find any solution, and is therefore NOT complete. It is not optimal for the same reason. It finds a solution in $O(b^l)$ if present and occupies $O(b \cdot l)$ memory ($l$ being the depth limit).
 
-\begin{figure}[ht]
+\begin{figure}[H]
     \centering
     \input{chapters/02_automated_search/figures/dls_steps}
     \caption{First three steps of depth-limited search with $l = 2$: D is at the depth limit, so its children are never generated.}
     \label{fig:dls-steps}
 \end{figure}
 
+\clearpage
+
 \subsection{Iterative-deepening search (IDS)}
 
 This search algorithms is nothing more than an iteration of DLS, increasing the limit at each step. It starts from $l=1$ and increases it until the shallowest solution is found. It IS complete because it finds a solution acting in a similar way of BFS, but requiring significantly less memory. The complexity is $O(b^d)$ for time and $O(bd)$ for memory occupation.
 
-\begin{figure}[ht]
+\begin{figure}[H]
     \centering
     \input{chapters/02_automated_search/figures/ids_steps}
     \caption{First three iterations of iterative-deepening search, each one is a depth-limited search with a larger limit. The cells show the order in which the nodes are visited.}
@@ -330,7 +342,7 @@ The closer the EBF is to one, the better the heuristic is.
     Thus, the second heuristics is better.
 \end{example}
 
-\newpage
+\clearpage
 
 \subsection{Greedy best-first search (GBFS)}
 
@@ -340,12 +352,14 @@ It has time complexity $O(b^m)$ where $b$ is the branching factor (the average n
 
 If the heuristic function is not accurate or consistent, it may lead to suboptimal solutions or even get stuck in loops. A good heuristic on the other hand can give dramatic improvements.
 
-\begin{figure}[ht]
+\begin{figure}[H]
     \centering
     \input{chapters/02_automated_search/figures/gbfs_steps}
     \caption{First three steps of greedy best-first search, with the step costs on the edges and the heuristic values next to the nodes. The frontier is a priority queue of nodes with their heuristic $h$. GBFS returns the goal E with path cost 7, although G can be reached with cost 6.}
     \label{fig:gbfs-steps}
 \end{figure}
+
+\clearpage
 
 \subsection{Dijkstra's algorithm}
 
@@ -353,7 +367,7 @@ Dijkstra's algorithm allows us to compute the shortest path between a set of nod
 
 A$^*$ is basically Dijkstra's algorithm for two nodes and with an heuristic function.
 
-\newpage
+\clearpage
 
 \subsection{\texorpdfstring{A$^*$}{A*} search}
 
@@ -369,12 +383,14 @@ It is also optimal. The problem is that the spacial complexity is exponential $O
 \textbf{Pros}: it is complete (in some cases) and optimal. \\
 \textbf{Cons}: the memory necessary to store the frontier may be exponential.
 
-\begin{figure}[ht]
+\begin{figure}[H]
     \centering
     \input{chapters/02_automated_search/figures/astar_steps}
     \caption{First three steps of A$^*$ search on the tree of Figure~\ref{fig:gbfs-steps}. The frontier is a priority queue of nodes with their evaluation $f = g + h$. A$^*$ returns the goal G with the optimal path cost 6.}
     \label{fig:astar-steps}
 \end{figure}
+
+\clearpage
 
 \subsection{F-countours}
 
@@ -386,26 +402,28 @@ F-contour is important in A$^*$ algorithm as it can help to prune search space b
     Contour $i$ has all nodes with $f = f_i$, where $f_i < f_{i+1}$
 \end{center}
 
+\clearpage
+
 \subsection{\texorpdfstring{Iterative Deepening A$^*$ (IDA$^*$)}{Iterative Deepening A* (IDA*)}}
 
 IDA$^*$ gives us the benefits of A$^*$ (completeness and optimality) without the requirement to keep all reached states in memory, at a cost of visiting some states multiple times; it is, for this reason, very commonly used for problems that do not fit in memory.
 
 Each iteration exhaustively searches an \textbf{f-contour}, finds a node just beyond that contour and uses that node's cost as the next contour value. We can limit this way memory consumption and thus have linear spacial complexity $O(bm)$. This is because it uses a limited amount of memory at each iteration. It does not need to store the whole search tree as A$^*$ does.
 
-\begin{figure}[ht]
+\begin{figure}[H]
     \centering
     \input{chapters/02_automated_search/figures/idastar_steps}
     \caption{Iterations of IDA$^*$ on the tree of Figure~\ref{fig:gbfs-steps}. Each iteration is a depth-first search that prunes the nodes with $f$ above the bound, the next bound is the lowest $f$ among the pruned nodes. The first bound is $f(A) = 4$.}
     \label{fig:idastar-steps}
 \end{figure}
 
-\newpage
+\clearpage
 
 \subsection{Recursive best-first search (RBFS)}
 
 \textbf{RBFS is a valid alternative to IDA$^*$}. Recursive best-first search stores the f-value of the unexpanded nodes and goes depth-first until the f of the current node does not become worse of the one of the previous alternatives. Whenever the cost of the current node exceeds that of some other node in the previously expanded portion of the tree, the algorithm backs up to their deepest common ancestor, and continues the search down the new path.
 
-\begin{figure}[ht]
+\begin{figure}[H]
     \centering
     \input{chapters/02_automated_search/figures/rbfs_steps}
     \caption{First three steps of recursive best-first search, with $h(B) = 1$ and $h(C) = 3$ so that the search has to back up. The limit is the $f$ of the best alternative. After step 3, C is again the best node: RBFS regenerates its subtree with limit 7 and reaches G.}
@@ -420,6 +438,8 @@ In general, IDA$^*$ is considered to be more efficient than RBFS when the heuris
 
 In contrast, RBFS is considered to be more efficient than IDA$^*$ when the heuristic function is highly inconsistent or inadmissible (A$^*$ and thus IDA$^*$ highly depends on the heuristic function), and when the branching factor of the search space is high.
 
+\clearpage
+
 \subsection{\texorpdfstring{Simplify Memory Bounded A$^*$ (SMA$^*$)}{Simplify Memory Bounded A* (SMA*)}}
 
 \begin{itemize}
@@ -429,7 +449,7 @@ In contrast, RBFS is considered to be more efficient than IDA$^*$ when the heuri
 
 Simplified memory bounded A$^*$ can use all the available memory for the search. It behaves like A$^*$ until there is memory available. When a new node needs to be generated and the memory is full, the node in memory with the highest f-value is discarded while keeping its cost in the parent node. A discarded node will be re-generated only when all the other paths are worse than the forgotten node.
 
-\begin{figure}[ht]
+\begin{figure}[H]
     \centering
     \input{chapters/02_automated_search/figures/smastar_steps}
     \caption{First three steps of SMA$^*$ on the tree of Figure~\ref{fig:gbfs-steps}, with memory for three nodes. When the memory is full, the node with the highest $f$ is forgotten and its parent keeps its $f$.}
@@ -459,7 +479,7 @@ Hill climbing is a heuristic optimization algorithm that attempts to find the lo
     \item plateaus: a flat area of the state-space;
 \end{itemize}
 
-\begin{figure}[ht]
+\begin{figure}[H]
     \centering
     \input{chapters/02_automated_search/figures/hill_climbing}
     \caption{A one-dimensional state-space landscape.}
@@ -468,7 +488,7 @@ Hill climbing is a heuristic optimization algorithm that attempts to find the lo
 
 To avoid getting stuck in local maxima, variations of the algorithm such as simulated annealing and genetic algorithms can be used.
 
-\newpage
+\clearpage
 
 \subsection{Simulated annealing (SA)}
 
@@ -508,6 +528,8 @@ In summary:
     \item simulated annealing is an algorithm that randomly generates new states from the current one, accept them as new states if they are better than the current or with a given probability if they are worse. Going on the algorithm reduces the likelihood of accepting worse states.
 \end{itemize}
 
+\clearpage
+
 \subsection{Local Beam Search (LBS)}
 
 Local beam search keeps track of $k$ states instead of a single one; this set of states is called the \textbf{beam}, and it initially contains $k$ randomly generated states. At each iteration, LBS generates all the successors of all the states in the beam: if one of them is a goal, the search halts, otherwise the best $k$ successors, chosen among all of them, form the next beam. The process repeats until a goal state is found or a stopping criterion is met. Since the $k$ states are chosen from a single pool, LBS is not the same as running $k$ independent searches: a state with many good successors can fill most of the next beam, while the states with bad successors are dropped.
@@ -518,6 +540,13 @@ Local beam search keeps track of $k$ states instead of a single one; this set of
 
 LBS can easily get stuck in local optima. Because LBS only generates new states from the states in the current beam, it has a limited view of the search space and may miss global optima that are outside of its current beam. This can lead to the algorithm converging on a suboptimal solution, rather than the true optimal solution.
 
+\begin{figure}[H]
+    \centering
+    \input{chapters/02_automated_search/figures/lbs_steps}
+    \caption{Two iterations of local beam search with $k = 3$, maximizing the value written in each state. At each iteration the best 3 successors of the whole beam form the next beam: after two iterations, all the states in the beam descend from the same state.}
+    \label{fig:lbs-steps}
+\end{figure}
+
 The steps are:
 
 \begin{itemize}
@@ -526,25 +555,24 @@ The steps are:
     \item If the goal is found, then halt, else iterate the procedure.
 \end{itemize}
 
-\newpage
+\clearpage
 
 \subsection{Genetic algorithms}
 
-Genetic algorithms work by simulating the logic of Darwinian selection.
-Genetic algorithms starts by generating an initial population (random strings).
+Genetic algorithms work by simulating the logic of Darwinian selection. Each candidate solution, called an \textbf{individual}, is encoded as a string over a finite alphabet, often a string of bits: this string is the \textbf{chromosome} of the individual, and each of its positions is a \textbf{gene}. In the 8-queens problem, for example, an individual can be the string of the 8 row positions of the queens, one gene per column. A set of individuals forms a \textbf{population}, which evolves generation after generation.
 
 \begin{enumerate}
-    \item This \textbf{initial population} consists of all the probable solutions to the given problem.
+    \item This \textbf{initial population} consists of probable solutions to the given problem.
 
     \item The \textbf{fitness function} helps in establishing the fitness of all the individuals in the population. It assigns a fitness score to each of them, which further determines the probability of being chosen for reproduction. The higher the fitness score, the higher the changes of being selected.
 
-    \item In the \textbf{selection phase}, individuals are selected and then arranged in pairs of two to enhance reproduction. The genetic algorithm uses the \textbf{fitness proportionate selection technique} to ensure that useful solutions are used for recombination.
+    \item In the \textbf{selection phase}, individuals are selected and then arranged in pairs of two for reproduction. The genetic algorithm uses the \textbf{fitness proportionate selection technique} to ensure that useful solutions are used for recombination.
 
     \item The \textbf{reproduction phase} involves the creation of the child population. The two main operators in this phase include crossover and mutation.
 
     \begin{itemize}
         \item \textbf{Crossover}: this operator swaps the genetic information of the two parents to produce the offspring; the child population is of equal size as the parent population.
-        \item \textbf{Mutation}: this operator adds new genetic information to the new child population; this is achieved by flipping some bits in the chromosomes. Mutation \textbf{solves the problem of local minimum} and enhances diversification.
+        \item \textbf{Mutation}: this operator adds new genetic information to the new child population by flipping some bits in the chromosomes. Mutation \textbf{solves the problem of local minimum} and enhances diversification.
     \end{itemize}
 
     \item \textbf{Genetic replacement} takes place next: the old population is replaced with the new child population. The new population consists of higher fitness score than the old population.
@@ -554,33 +582,11 @@ Genetic algorithms starts by generating an initial population (random strings).
 
 \newpage
 
-\section{Minimax}
+\section{Pseudocode}
+\label{sec:search-pseudocode}
 
-Mini-max algorithm is a recursive or backtracking algorithm which is used in decision-making and game theory. It provides an optimal move for the player assuming that opponent is also playing optimally.
+This section collects the pseudocode of the algorithms of the chapter, in their simplest form. A search problem provides the initial state $s_0$, the goal test $\textsc{IsGoal}(s)$, the function $\textsc{Successors}(s)$, which returns the pairs $(s', c)$ of the states $s'$ reachable from $s$ with one action and the cost $c$ of that action, and, for informed search, the heuristic $h(s)$. The frontier contains paths: $\textsc{Last}(p)$ is the state at the end of the path $p$, $p + s'$ is the path $p$ extended with the state $s'$, and $g(p)$ is the cost of $p$. Every algorithm returns a path from $s_0$ to a goal, or $\mathit{failure}$.
 
-Min-Max algorithm is mostly used for game playing in AI. Such as Chess, Checkers, tic-tac-toe, go, and various tow-players game. Both the players fight it as the opponent player gets the minimum benefit while they get the maximum benefit.
+Local search works on complete states: $\textsc{Neighbours}(s)$ returns the states close to $s$ and $\textsc{Value}(s)$ is the objective function to maximize.
 
-Mnimax works with a game tree. We have two agents, one called \textbf{MAX} and one called \textbf{MIN}. MAX tries to maximize the reward of the game (utility), while MIN tries to minimize that reward.
-
-\begin{figure}[ht]
-    \centering
-    \input{chapters/02_automated_search/figures/minimax_tree}
-    \caption{A minimax game tree.}
-    \label{fig:minimax-tree}
-\end{figure}
-
-\newpage
-
-Explanation on how the Minimax algorithm works
-
-\newpage
-
-\section{Monte Carlo Tree Search (MCTS)}
-
-Explanation on how the Monte Carlo Tree Search algorithm works
-
-\newpage
-
-\section{Expectiminimax}
-
-Explanation on how the Expectiminimax algorithm works
+\input{chapters/02_automated_search/pseudocode}

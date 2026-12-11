@@ -1,0 +1,48 @@
+% Each node shows wins/playouts, the wins are counted for the player who moved into the node
+% \mctstree{<R>}{<A>}{<A1>} draws the tree with the values of the nodes on the selected path
+\newcommand{\mctstree}[3]{%
+  \node[expanded, mcts node] (R) at (0, 0) {#1};
+  \node[expanded, mcts node] (A) at (-1.2, -1.2) {#2};
+  \node[frontier, mcts node] (B) at (0, -1.2) {0/1};
+  \node[frontier, mcts node] (C) at (1.2, -1.2) {1/2};
+  \node[expanded, mcts node] (A1) at (-1.7, -2.4) {#3};
+  \node[frontier, mcts node] (A2) at (-0.7, -2.4) {0/1};
+  \node[frontier, mcts node] (C1) at (1.2, -2.4) {1/1};
+  \foreach \parent/\child in {R/B, R/C, A/A2, C/C1}
+    \draw[search edge] (\parent) -- (\child);
+}
+\begin{tikzpicture}[baseline=0]
+  \steptitle{Selection}
+  \mctstree{3/6}{2/3}{1/1}
+  \draw[flow] (R) -- (A);
+  \draw[flow] (A) -- (A1);
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[baseline=0]
+  \steptitle{Expansion}
+  \mctstree{3/6}{2/3}{1/1}
+  \draw[search edge] (R) -- (A);
+  \draw[search edge] (A) -- (A1);
+  \node[new node, mcts node] (new) at (-1.7, -3.6) {0/0};
+  \draw[flow] (A1) -- (new);
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[baseline=0]
+  \steptitle{Simulation}
+  \mctstree{3/6}{2/3}{1/1}
+  \draw[search edge] (R) -- (A);
+  \draw[search edge] (A) -- (A1);
+  \node[new node, mcts node] (new) at (-1.7, -3.6) {0/0};
+  \draw[search edge] (A1) -- (new);
+  \node[game leaf, font=\scriptsize\bfseries] (end) at (-1.7, -5.1) {MAX wins};
+  \draw[feedback] (new) -- node[cost, right] {playout} (end);
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[baseline=0]
+  \steptitle{Backpropagation}
+  \mctstree{3/7}{3/4}{1/2}
+  \node[expanded, mcts node] (new) at (-1.7, -3.6) {1/1};
+  \draw[flow] (new) -- (A1);
+  \draw[flow] (A1) -- (A);
+  \draw[flow] (A) -- (R);
+\end{tikzpicture}
+
+\medskip
+\searchlegend[expanded/selected path, frontier/node of the tree, new node/new node]
