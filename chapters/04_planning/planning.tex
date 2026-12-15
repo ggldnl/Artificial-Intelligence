@@ -1,45 +1,21 @@
-\documentclass{article}
-\usepackage[utf8]{inputenc}
+% !TeX root = ../../main.tex
 
-% trees
-\usepackage{tikz}
-\usetikzlibrary{trees}
-
-% for the thumbs
-\usepackage{fontawesome}
-
-% arrows with text
-\usepackage{mathtools}
-
-% block comments
-\usepackage{comment}
-
-% nested bullet itemize
-\usepackage{enumitem}
-
-% pddl code blocks
-\usepackage{listings}
-\input{PDDL}
-
-\title{Planning}
-\author{Daniel Gigliotti}
-\date{}
-
-\begin{document}
-
-\maketitle
+\chapter{Planning}
+\label{ch:planning}
+\usechapterpalette{planning}
+\input{chapters/04_planning/PDDL}
 
 \section{Search vs Planning}
 
 % Search and planning are both methods used in artificial intelligence (AI) to achieve a goal or solve a problem. \\
 
-Search is a method used to find a solution among a set of possibilities. It involves exploring a set of states or configurations, and using a set of rules or heuristics to determine which ones to explore next, until a goal state is found. \\
+Search is a method used to find a solution among a set of possibilities. It involves exploring a set of states or configurations, and using a set of rules or heuristics to determine which ones to explore next, until a goal state is found.
 
-Planning, on the other hand, is a method used to determine a sequence of actions that will lead to a goal state. It involves representing the problem as a set of actions and their effects, and using a planning algorithm to determine the optimal sequence of actions to achieve the goal. \\
+Planning, on the other hand, is a method used to determine a sequence of actions that will lead to a goal state. It involves representing the problem as a set of actions and their effects, and using a planning algorithm to determine the optimal sequence of actions to achieve the goal.
 
-Planning is another approach to search but instead of having a representation which is like a black box (specific for every problem) we have a \textbf{factor representation} (it takes a specific form). Furthermore, in planning actions are specified by defining preconditions and effects; this is more scalable: if we want to introduce a new capability we just need to define a new action (add the action description) and the rest will be the same. \\
+Planning is another approach to search but instead of having a black box representation (specific for every problem) we have a \textbf{factor representation} (it takes a specific form). Furthermore, in planning actions are specified by defining preconditions and effects; this is more scalable: if we want to introduce a new capability we just need to define a new action (add the action description) and the rest will be the same.
 
-\textbf{Factor representation}: the representation is simply done by a set of variables with a finite domain of discrete values.\\ 
+\textbf{Factor representation}: the representation is simply done by a set of variables with a finite domain of discrete values.
 
 Planning becomes effective over search when the state space becomes too large and complex. 
 
@@ -48,7 +24,7 @@ Planning becomes effective over search when the state space becomes too large an
     \item \textbf{Plan space}: each node represents a partial plan; when we cross an arc we add an action from the action-set to the partial plan.
 \end{itemize}
 
-A \textbf{planning problem} is one in which we have some initial \textbf{starting state}, which we wish to transform into a desired \textbf{goal state} through the application of a set of \textbf{actions}. \\
+A \textbf{planning problem} is one in which we have some initial \textbf{starting state}, which we wish to transform into a desired \textbf{goal state} through the application of a set of \textbf{actions}.
 
 \newpage
 
@@ -72,23 +48,20 @@ A set of instantiated fluents is called a \textbf{state}. According to the \text
     \item \textbf{Predicates} are used to represent relationships between objects or entities. A predicate is a statement that takes one or more arguments and returns a thruth value. 
 
     \begin{center}
-        isParentOf(x, y) \\
-    
-        takes two arguments and returns true if x is parent of y
+        $\mathit{isParentOf}(x, y)$ \\
+        takes two arguments and returns true if $x$ is parent of $y$
     \end{center}
     \item \textbf{Fluents} are expressions of the form:
 
     \begin{center}
-        $P(x_1, x_2, ..., x_n)$ or $\neg P(x_1, x_2, ..., x_n)$
+        $P(x_1, x_2, \dots, x_n)$ or $\neg P(x_1, x_2, \dots, x_n)$
     \end{center}
     
-    where $P$ is a predicate, $0 \leq n$ and $x_i$ are either variables or constant symbols. Basically, a fluent is a predicate or the negation of a predicate.
+    where $P$ is a predicate, $0 \leq n$ and $x_i$ are either variables or constant symbols. \textbf{Basically, a fluent is a predicate or the negation of a predicate}.
     \item \textbf{States} are sets of instantiated fluents. Each fluent in the state represents if the corresponding property is satisfied (true) or not (false).
 \end{itemize}
 
 \textbf{Database assumption} (also known as \textbf{Close World assumption}): a state only contains positive fluents. All the missing ones are assumed to be false.
-
-\newpage
 
 \section{Classical planning}
 
@@ -101,35 +74,31 @@ A \textbf{classical planning problem} is one in which we have some initial \text
     \begin{itemize}
         \item fully observable: the agent knows everything about the environment;
         \item deterministic: the effect of each action is guaranteed;
-        \item static: while the agent is thinking, nothing happens (the world does not change if the agent does not make an action and the changes happens instantly;
+        \item static: while the agent is thinking, nothing happens (the world does not change if the agent does not make an action and the changes happens instantly);
         \item discrete and finite;
     \end{itemize}
 \end{enumerate}
 
 Now we can model the problem as a search problem and search for the plan that leads to the goal state. Search can happen:
 
-\begin{center}
-    \begin{itemize}
-        \item Forward (\textbf{progression});
-        \item Backward (\textbf{regression});
-        \item Using heuristics;
-    \end{itemize}
-\end{center}
+\begin{itemize}
+    \item Forward (\textbf{progression});
+    \item Backward (\textbf{regression});
+    \item Using heuristics;
+\end{itemize}
 
 \newpage
 
 \section{Action Schemas}
 
-\textbf{Action schemas} are a way to represent \textbf{actions}. Typically they includes a name, a set of preconditions, and a set of effects. The preconditions specify the conditions that must be true in the current state in order for the action to be applicable. The effects specify the changes that will be made to the state when the action is executed. \\
+\textbf{Action schemas} are a way to represent \textbf{actions}. Typically they includes a name, a set of preconditions, and a set of effects. The preconditions specify the conditions that must be true in the current state in order for the action to be applicable. The effects specify the changes that will be made to the state when the action is executed.
 
-An action $a$ with $Preconditions(a) = q$ is \textbf{applicable} in a state $s$ iff:
+An action $a$ with $\textsc{Preconditions}(a) = q$ is \textbf{applicable} in a state $s$ iff:
 
 \begin{itemize}
     \item every positive fluent in $q$ is in $s$;
     \item every negative fluent in $q$ is not in $s$;
 \end{itemize}
-
-\vspace{2cm}
 
 \begin{lstlisting}[language=PDDL]
     (:action move
@@ -144,40 +113,38 @@ An action $a$ with $Preconditions(a) = q$ is \textbf{applicable} in a state $s$ 
     )
 \end{lstlisting}
 
-\newpage
-
 \section{Unification}
 
-\textbf{Unification} of two expressions is the process of finding a substitution that, whan applied to them, makes them identical.\\
+\textbf{Unification} of two expressions is the process of finding a substitution that, whan applied to them, makes them identical.
 
-Example: ${x/b}$ is a unifier for $p(a, x)$ and $p(a, b)$ \\
+Example: $\{x/b\}$ is a unifier for $p(a, x)$ and $p(a, b)$
 
-Unification is applied to expressions of the form $P(t_1, t_2, ..., t_n)$. \\
-$unify(P(t_1, t_2, ..., t_n), P(s_1, s_2, ..., s_n))$: find a substitution that makes $P(t_1, t_2, ..., t_n)$ and $P(s_1, s_2, ..., s_n)$ identical.
+Unification is applied to expressions of the form $P(t_1, t_2, \dots, t_n)$. \\
+$\textsc{Unify}(P(t_1, t_2, \dots, t_n), P(s_1, s_2, \dots, s_n))$: find a substitution that makes $P(t_1, t_2, \dots, t_n)$ and $P(s_1, s_2, \dots, s_n)$ identical.
 
 \begin{itemize}
-    \item $unify(P(X), P(a)) = {X/a}$
-    \item $unify(P(a), Q(a)) = ?$ (not admissible)
-    \item $unify(P(X,X), P(a, b)) = ?$ (not admissible)
+    \item $\textsc{Unify}(P(X), P(a)) = \{X/a\}$
+    \item $\textsc{Unify}(P(a), Q(a)) = {?}$ (not admissible)
+    \item $\textsc{Unify}(P(X, X), P(a, b)) = {?}$ (not admissible)
 \end{itemize}
 
 \newpage
 
 \subsection{Progression}
 
-Apply actions whose preconditions are satisfied until goal is found or all states have been explored. \\
+Apply actions whose preconditions are satisfied until goal is found or all states have been explored.
 
 We have to specify what is going to be the state after the execution of the action. The \textbf{effects of the action} can be positive fluents or negative fluents. 
 
 \begin{itemize}
-    \item positive fluents have to be true in the resulting state $\rightarrow$ ADD(a);
-    \item negative fluents have to be false in the resulting state $\rightarrow$ DEL(a);
+    \item positive fluents have to be true in the resulting state $\rightarrow \textsc{Add}(a)$;
+    \item negative fluents have to be false in the resulting state $\rightarrow \textsc{Del}(a)$;
     \item all the fluents not in the ADD and DEL lists are kept unchanged (\textbf{persistence assumption});
 \end{itemize}
 
-\begin{center}
-    Result(s, a) = (s - DEL(a)) $\cup$ ADD(a)
-\end{center}
+\begin{equation}
+    \textsc{Result}(s, a) = (s \setminus \textsc{Del}(a)) \cup \textsc{Add}(a)
+\end{equation}
 
 \textbf{Irrelevant} actions cause the search space to blow.
 
@@ -192,26 +159,58 @@ Search backward from the goal to the init state. If we want to go from the goal 
     \item any negative precondition fluent of $a$ for $g$ is added to the negative literals;
 \end{itemize}
 
-\begin{center}
-    POS(g') = (POS(g) - ADD(a)) $\cup$ POS(PREC(a)) \\
-    NEG(g') = (NEG(g) - DEL(a)) $\cup$ NEG(PREC(a))
-\end{center}
+\begin{align}
+    \textsc{Pos}(g') &= (\textsc{Pos}(g) \setminus \textsc{Add}(a)) \cup \textsc{Pos}(\textsc{Prec}(a)) \\
+    \textsc{Neg}(g') &= (\textsc{Neg}(g) \setminus \textsc{Del}(a)) \cup \textsc{Neg}(\textsc{Prec}(a))
+\end{align}
 
 \subsection{Heuristic for planning}
 
 Admissible heuristics can be derived from the relaxed problem which is easier to solve. Search problems can be seen as a graph where nodes are states and edges are actions. There are three ways we can relax such a problem:
 
 \begin{itemize}
-    \item \textbf{Ignoring preconditions}; this may lead to actions that achieve multiple goals (\faThumbsOUp) or to actions that undo other actions (\faThumbsODown);
+    \item \textbf{Ignoring preconditions}; this may lead to actions that achieve multiple goals or to actions that undo other actions;
     \item \textbf{Removing negated effects}; 
-    \item \textbf{Decomposition}: decompose the problem into smaller, individual problems; each one will have a cost; which cost should we use for the heuristic? Should we take the max of the costs or the sum? Better do the max because maybe solving one subgoal can help solving others: summing will return a higher cost in this case, hence the heuristic is not admissible (heuristic is admissible if it does not overestimate the cost).
+    \item \textbf{Decomposition}: decompose the problem into smaller, individual problems; each one will have a cost; which cost should we use for the heuristic? Should we take the max of the costs or the sum? The sum can overestimate. In the real plan, one action often helps several subgoals at once. Each subproblem has to pay for that action separately, so the sum counts it once per subgoal. The result can be higher than the true cost, so the heuristic is not admissible (heuristic is admissible if it does not overestimate the cost). The max is safe: any plan that reaches the whole goal also reaches the hardest subgoal, so it costs at least as much as the most expensive subproblem. When the subgoals interfere (reaching one undoes another) the real cost only grows, so the max stays admissible. The sum is admissible only if the subgoals are independent, i.e.\ no action helps more than one of them.
 \end{itemize}
+
+\begin{example}
+    A truck at location $A$ has to deliver two packages, both at $A$, to location $B$. Every action costs $1$.
+
+    \begin{itemize}
+        \item Initial state: $\mathit{At}(T, A) \land \mathit{At}(P_1, A) \land \mathit{At}(P_2, A)$
+        \item Goal: $\mathit{At}(P_1, B) \land \mathit{At}(P_2, B)$
+        \item Actions: $\mathit{Load}(p, l)$, $\mathit{Drive}(l, l')$, $\mathit{Unload}(p, l)$
+    \end{itemize}
+
+    We decompose the goal into its two subgoals and solve each one alone:
+
+    \begin{itemize}
+        \item $\mathit{At}(P_1, B)$: $\mathit{Load}(P_1, A)$, $\mathit{Drive}(A, B)$, $\mathit{Unload}(P_1, B)$, cost $3$;
+        \item $\mathit{At}(P_2, B)$: $\mathit{Load}(P_2, A)$, $\mathit{Drive}(A, B)$, $\mathit{Unload}(P_2, B)$, cost $3$.
+    \end{itemize}
+
+    The optimal plan for the whole goal loads both packages and drives only once:
+
+    \begin{equation}
+        \mathit{Load}(P_1, A), \mathit{Load}(P_2, A), \mathit{Drive}(A, B), \mathit{Unload}(P_1, B), \mathit{Unload}(P_2, B)
+    \end{equation}
+
+    so the real cost is $h^*(s_0) = 5$. The two heuristics give:
+
+    \begin{align}
+        h_{\mathrm{sum}}(s_0) &= 3 + 3 = 6 > 5 = h^*(s_0) \\
+        h_{\max}(s_0) &= \max(3, 3) = 3 \leq 5 = h^*(s_0)
+    \end{align}
+
+    The sum counts $\mathit{Drive}(A, B)$ twice, once per subproblem, and overestimates the real cost: it is not admissible. The max underestimates it and is admissible. With $n$ packages the gap grows: $h_{\mathrm{sum}} = 3n$, while $h^* = 2n + 1$.
+\end{example}
 
 \newpage
 
 \section{GraphPlan}
 
-\textbf{Graphplan} is an efficient planning algorithm in which the data structure representing the plan is a graph. \\ 
+\textbf{Graphplan} is an efficient planning algorithm in which the data structure representing the plan is a graph.
 
 The primary goal of Graphplan is to efficiently compute a plan for a given planning problem by representing it as a planning graph. A planning graph is a directed acyclic graph that consists of levels and layers. We have \textbf{state levels} and \textbf{action levels}. 
 
@@ -220,7 +219,7 @@ The primary goal of Graphplan is to efficiently compute a plan for a given plann
     \item \textbf{Action levels} represent actions whose preconditions are satisfied by each state level.
 \end{itemize}
 
-State levels and action levels alternate themselves. \\
+State levels and action levels alternate themselves.
 
 The algorithm works by incrementally expanding the planning graph, starting from an initial state and working towards a goal state. It performs two main steps in each iteration: 
 
@@ -231,30 +230,12 @@ The algorithm works by incrementally expanding the planning graph, starting from
 
 At each step, the algorithm tries to extract a solutiong when the goal literals appear in the last computed level and it continues until two consecutive levels are identical, i.e. the graph has \textbf{leveled off}. A literal that does not appear in the final level of the graph cannot be reached by any plan. The cost of achieving any goal literal is given by the level where it occurs in the planning graph.
 
-\vspace{2cm}
-
-\begin{center}
-    \begin{tikzpicture}
-        
-        \node[shape=circle, draw=black, minimum size=1.2cm] (A) at (0,0) {$S_0$};
-        \node[shape=circle, draw=black, minimum size=1.2cm] (B) at (2,0) {$A_0$};
-        \node[shape=circle, draw=black, minimum size=1.2cm] (C) at (4,0) {$S_1$};
-        \node[shape=circle, draw=black, minimum size=1.2cm] (D) at (6,0) {$A_1$};
-        \node[shape=circle, draw=black, minimum size=1.2cm] (E) at (8,0) {$S_2$};
-        \node[shape=circle, draw=black, minimum size=1.2cm] (F) at (10,0) {$...$};
-        
-    \begin{scope}[every edge/.style={draw=black}]
-
-        \draw [-stealth](A) edge node[left] {} (B);
-        \draw [-stealth](B) edge node[left] {} (C);
-        \draw [-stealth](C) edge node[left] {} (D);
-        \draw [-stealth](D) edge node[left] {} (E);
-        \draw [-stealth](E) edge node[left] {} (F);
-
-    \end{scope}
-        
-    \end{tikzpicture}
-\end{center}
+\begin{figure}[H]
+    \centering
+    \input{chapters/04_planning/figures/planning_graph}
+    \caption{The levels of a planning graph: state levels and action levels alternate.}
+    \label{fig:planning-graph}
+\end{figure}
 
 \newpage
 
@@ -264,16 +245,14 @@ Forward/backward (progression/regression) state-space searches are forms of tota
 
 \section{Partial-Order Planning (POP)}
 
-A \textbf{partial-order plan} specifies all actions that need to be taken, but specifies an ordering between them only when necessary. This allows us to parallelize the computation (actions are often independent one from another) and we can even benefit from a situation in which we need to work on several subgoals independently: we can solve them with subplans and then put everything together. \\
+A \textbf{partial-order plan} specifies all actions that need to be taken, but specifies an ordering between them only when necessary. This allows us to parallelize the computation (actions are often independent one from another) and we can even benefit from a situation in which we need to work on several subgoals independently: we can solve them with subplans and then put everything together.
 
 \begin{itemize}
     \item Start action has the initial state description as its effects;
     \item Finish action has the goal description as its precondition;
 \end{itemize}
 
-\begin{flushleft}
-    Each partial plan has four components:
-\end{flushleft}
+Each partial plan has four components:
 
 \begin{itemize}
     \item A \textbf{set of actions} that makes up the steps for the plan; an empty plan only has the Start and Finish actions;
@@ -286,7 +265,7 @@ A \textbf{partial-order plan} specifies all actions that need to be taken, but s
 A plan is said to be consistent if:
 
 \begin{itemize}
-    \item There are \textbf{no cycles}  e.g. $A \prec B$ and $B \prec A$;
+    \item There are \textbf{no cycles} e.g.\ $A \prec B$ and $B \prec A$;
     \item There are \textbf{no conflicts}: \\
         If we have $A \xrightarrow{\text{p}} B$ (A achieves p for B) and it exists another action $C$ that has effect $\neg p$ which undoes the effect of $A$, we have a conflict if $C$ is between $A$ and $B$. In this case, C is called a \textbf{clobber}: $A \prec C$ and $C \prec B$\\
         We can solve it by applying:
@@ -296,16 +275,14 @@ A plan is said to be consistent if:
         \end{itemize}
 \end{itemize}
 
-\begin{flushleft}
-    If in a consistent plan there is no open precondition, the plan is a \textbf{solution}.    
-\end{flushleft}
+If in a consistent plan there is no open precondition, the plan is a \textbf{solution}.
 
 \newpage
 
 The algorithm works in the following way:
 
 \begin{enumerate}
-    \item The plan only contains $Start$ and $Finish$ with $Start\ \prec\ Finish$.
+    \item The plan only contains $\mathit{Start}$ and $\mathit{Finish}$ with $\mathit{Start} \prec \mathit{Finish}$.
     \item The \textbf{successor function} is called:
     \begin{enumerate}
         \item pick an open condition $p$ of an action $B$;
@@ -328,7 +305,7 @@ POP depends on how it chooses the action each time to fulfill the open precondit
 
 \section{Hierarchical Task Network Planning (HTN)}
 
-The planning methods analyzed before all operate with a fixed set of atomic actions. This approach is not sustainable since modern problems require thousands of actions. It is important to focus on the big picture and think about the overall strategy, rather than getting bogged down in the details of individual actions. One way to do this is to use a technique called \textbf{hierarchical decomposition}, which involves \textbf{breaking down a complex problem into smaller, more manageable parts}. The key benefit of this approach is that at each level of the hierarchy, there are fewer activities to consider, which makes it easier to find the most efficient way to arrange them for the current problem. This approach can reduce the computational cost and increase the chances of success in finding the correct way to achieve the goal. \\
+The planning methods analyzed before all operate with a fixed set of atomic actions. This approach is not sustainable since modern problems require thousands of actions. It is important to focus on the big picture and think about the overall strategy, rather than getting bogged down in the details of individual actions. One way to do this is to use a technique called \textbf{hierarchical decomposition}, which involves \textbf{breaking down a complex problem into smaller, more manageable parts}. The key benefit of this approach is that at each level of the hierarchy, there are fewer activities to consider, which makes it easier to find the most efficient way to arrange them for the current problem. This approach can reduce the computational cost and increase the chances of success in finding the correct way to achieve the goal.
 
 Planning proceeds by decomposing non-primitive tasks recursively into smaller subtasks, until primitive tasks are obtained.
 
@@ -348,11 +325,11 @@ An implementation of a \textbf{High level plan (HLP)} is the concatenation of th
 \section{Search for plans}
 
 \begin{itemize}
-    \item If an HLA has \textbf{exactly one implementation}, then we can compute the preconditions-effects of the HLA and treat it as if it were a primitive action: we just need to consider the sequence of primitive actions that compose it. 
+    \item If an HLA has \textbf{exactly one implementation}, then we can compute the pre\-con\-di\-tions-effects of the HLA and treat it as if it were a primitive action: we just need to consider the sequence of primitive actions that compose it. 
     
     \item If an HLA has \textbf{multiple, different, implementations} we need to search among all the implementations.
     
-    For example, in a "Hawaii Vacation" scenario, one HLA could be "move to the airport" which could have two different implementations: "take bus" and "take taxi". 
+    For example, in a ``Hawaii Vacation'' scenario, one HLA could be ``move to the airport'' which could have two different implementations: ``take bus'' and ``take taxi''. 
 
 \end{itemize}
 
@@ -385,7 +362,7 @@ We could \textbf{search for abstract solutions instead}.
 
 \subsection{Search for abstract solutions}
 
-The planner should be capable to determine that the HLA (e.g. "take bus" and "take taxi") get the agent to the goal without looking for their refinements. \\
+The planner should be capable to determine that the HLA (e.g.\ ``take bus'' and ``take taxi'') get the agent to the goal without looking for their refinements.
 
 \begin{center}
     Approach: \textbf{define precondition-effect descriptions of each HLA} as in the case of primitives.
@@ -404,13 +381,13 @@ A solution might be to include only the positive effects that are achieved by \t
 Demonic and angelic non-determinism are two concepts related to non-deterministic actions or choices in high-level planning. These concepts describe different approaches to handling uncertainty or multiple possible outcomes during plan execution.
 
 \begin{itemize}
-    \item \textbf{Demonic non-determinism} represents a pessimistic or adversarial perspective. In this approach, non-deterministic choices are resolved in favor of the worst possible outcome or the choice that maximizes the risk. The term "demonic" refers to the notion of an adversary trying to undermine the success of the plan.
+    \item \textbf{Demonic non-determinism} represents a pessimistic or adversarial perspective. In this approach, non-deterministic choices are resolved in favor of the worst possible outcome or the choice that maximizes the risk. The term ``demonic'' refers to the notion of an adversary trying to undermine the success of the plan.
 
     When a plan contains demonic non-determinism, it assumes that the environment will always behave in the worst possible way, and the plan must be designed to handle all potential negative outcomes. \textbf{This approach typically leads to conservative plans that consider and account for potential failures or uncertainties}.
 
     Demonic non-determinism is often used in safety-critical systems or situations where risks and failure avoidance are critical. By assuming the worst-case scenario, planners can ensure that the plan will handle even the most challenging or unfavorable conditions.
 
-\item \textbf{Angelic non-determinism} takes an optimistic or benevolent perspective. In this approach, non-deterministic choices are resolved in favor of the best possible outcome or the choice that maximizes the reward. The term "angelic" refers to the idea of an agent or entity that supports and aids the success of the plan.
+\item \textbf{Angelic non-determinism} takes an optimistic or benevolent perspective. In this approach, non-deterministic choices are resolved in favor of the best possible outcome or the choice that maximizes the reward. The term ``angelic'' refers to the idea of an agent or entity that supports and aids the success of the plan.
 
     When a plan contains angelic non-determinism, it assumes that the environment will behave in a way that is most favorable to achieving the desired goal. The plan can leverage this assumption to make optimistic choices and optimize for the best possible outcomes.
 
@@ -422,9 +399,9 @@ Demonic and angelic non-determinism are two concepts related to non-deterministi
 
 \subsection{Reachable sets}
 
-The \textbf{reachable set} of an HLA $h$ from a state $s$ is the set of states reachable by any of the HLA's implementations. \\
+The \textbf{reachable set} of an HLA $h$ from a state $s$ is the set of states reachable by any of the HLA's implementations.
 
-A sequence of HLAs achieves the goal if its reachable set intersect the set of goal states. \\
+A sequence of HLAs achieves the goal if its reachable set intersect the set of goal states.
 
 Given a sequence of HLAs, it achieves the goal \textbf{if its reachable set intersects the set of possible goal states}. If it does not intersect, there is no plan.
 
@@ -439,21 +416,13 @@ There are two descriptions which are kind of a upper/lower bound for the reachab
     In this approach, it is assumed that all external factors and disturbances will be unfavorable to the system, leading to the smallest possible set of reachable states. This may understate the reachable set of an HLA.
 \end{itemize}
 
-\begin{flushleft}
-If an \textbf{optimistic} reachable set does \textbf{not intersect} the goal, then the plan does \textbf{not work}. \\
-\end{flushleft}
+If an \textbf{optimistic} reachable set does \textbf{not intersect} the goal, then the plan does \textbf{not work}.
 
-\begin{flushleft}
-If an \textbf{optimistic} reachable set does \textbf{intersect} the goal, then \textbf{we can't say} if the plan will work. \\
-\end{flushleft}
+If an \textbf{optimistic} reachable set does \textbf{intersect} the goal, then \textbf{we can't say} if the plan will work.
 
-\begin{flushleft}
-If a \textbf{pessimistic} reachable set does \textbf{intersect} the goal, then the plan does \textbf{work}. \\
-\end{flushleft}
+If a \textbf{pessimistic} reachable set does \textbf{intersect} the goal, then the plan does \textbf{work}.
 
-\begin{flushleft}
-If a \textbf{pessimistic} reachable set does \textbf{not intersect} the goal, then \textbf{we can't say} if the plan will work. \\
-\end{flushleft}
+If a \textbf{pessimistic} reachable set does \textbf{not intersect} the goal, then \textbf{we can't say} if the plan will work.
 
 \newpage
 
@@ -476,4 +445,422 @@ A belief state can be represented as a probability distribution over the set of 
 
 In practice, belief state is often represented as a vector of probabilities where each element corresponds to one possible state of the world.
 
-\end{document}
+\newpage
+
+\section{PDDL}
+\label{sec:pddl}
+
+The \textbf{Planning Domain Definition Language} (PDDL) is the standard language used to describe classical planning problems; it was introduced in 1998 for the International Planning Competition and almost every planner accepts it as input. PDDL is a direct encoding of the factored representation seen so far: states are sets of ground fluents, actions are action schemas with preconditions and effects.
+
+A planning task is split in two files:
+
+\begin{itemize}
+    \item the \textbf{domain file} describes what is true for every instance of the problem: the predicates and the action schemas;
+    \item the \textbf{problem file} describes one instance: the objects, the initial state and the goal.
+\end{itemize}
+
+The same domain can then be reused with many problem files (a bigger grid, more agents, a different goal) without changing a single action.
+
+\subsection{Domain file}
+
+\begin{lstlisting}[language=PDDL]
+(define (domain <name>)
+    (:requirements :strips :equality :negative-preconditions)
+    (:predicates
+        (<predicate> ?x ?y)   ; variables start with ?
+        ...
+    )
+    (:action <name>
+        :parameters (?x ?y ...)
+        :precondition (and ...)   ; conjunction of fluents
+        :effect (and ...)         ; (not (p ...)) deletes p
+    )
+    ...
+)
+\end{lstlisting}
+
+\begin{itemize}
+    \item \textbf{Requirements} declare the features of the language used by the domain, so that the planner can refuse what it does not support. The most common are \texttt{:strips} (positive preconditions, add and delete effects), \texttt{:negative-preconditions} (\texttt{not} in the preconditions), \texttt{:equality} (the \texttt{=} predicate), \texttt{:typing}, \texttt{:disjunctive-preconditions} (\texttt{or}) and \texttt{:conditional-effects} (\texttt{when}).
+    \item \textbf{Predicates} are declared with their arity; everything is written in prefix notation.
+    \item \textbf{Actions} are action schemas: the positive fluents in the effect are $\textsc{Add}(a)$, the negated ones are $\textsc{Del}(a)$, and everything else is left unchanged (persistence assumption).
+\end{itemize}
+
+\subsection{Problem file}
+
+\begin{lstlisting}[language=PDDL]
+(define (problem <name>)
+    (:domain <name>)
+    (:objects a b c ...)
+    (:init (p a b) (q c) ...)   ; only the true fluents
+    (:goal (and (p a c) ...))
+)
+\end{lstlisting}
+
+The initial state follows the closed world assumption: it lists only the fluents that are true, all the others are false. The goal instead is a partial description of a state: every state where the goal fluents hold is a goal state.
+
+\subsection{Types}
+
+Objects can be given a type with the \texttt{:typing} requirement, declaring \texttt{(:types agent cell)} in the domain and writing \texttt{?x - agent} in the parameters and \texttt{sq00 sq01 - cell} in the objects. Without typing the same result is obtained with unary predicates, such as \texttt{(agent ?x)} and \texttt{(cell ?x)}, added to the preconditions and to the initial state: this is the style used in the examples below.
+
+\subsection{Modelling tips}
+
+\begin{itemize}
+    \item Separate the \textbf{static} predicates, which no action changes (adjacency, position of a pit), from the \textbf{dynamic} ones (position of the agent, objects held).
+    \item Every effect that moves something must also delete the old fact: \texttt{(at ?a ?to)} without \texttt{(not (at ?a ?from))} leaves the agent in two places.
+    \item Relations such as adjacency are not symmetric by default: both \texttt{(adj x y)} and \texttt{(adj y x)} must appear in the initial state.
+    \item When two parameters must denote different objects, say so with \texttt{(not (= ?x ?y))}: different variables can be bound to the same object.
+\end{itemize}
+
+\newpage
+
+\subsection{Example: treasure behind the door}
+
+\begin{example}
+    An agent has to collect a treasure. The treasure is locked behind a door and a key is needed to open the door: the cell with the door can only be entered when the agent has the key. The agent can move between adjacent cells (same row or same column), and can jump over a pit only if the pit has a hanging rope and the cell after the pit is not a pit.
+\end{example}
+
+\begin{figure}[H]
+    \centering
+    \input{chapters/04_planning/figures/treasure_grid}
+    \caption{Initial state of the treasure problem and the plan found below; the dashed arrow is the way back after taking the key.}
+    \label{fig:treasure-grid}
+\end{figure}
+
+\textbf{Domain}. Pits, ropes, the key and the door are static; the only dynamic facts are the position of the agent, whether it holds the key and whether it has the treasure. Since the door cell can be entered only with the key, \texttt{move} cannot enter it and opening the door is the action that moves the agent in.
+
+\begin{lstlisting}[language=PDDL]
+(define (domain treasure)
+    (:requirements :strips :equality :negative-preconditions)
+    (:predicates
+        (agent ?x) (cell ?x) (adj ?c1 ?c2)
+        (at ?agent ?cell)
+        (pit ?cell) (rope ?cell) (key ?cell) (door ?cell)
+        (has_key ?agent) (has_treasure ?agent)
+    )
+    (:action move
+        :parameters (?agent ?from ?to)
+        :precondition (and
+            (agent ?agent) (cell ?from) (cell ?to)
+            (at ?agent ?from) (adj ?from ?to)
+            (not (pit ?to)) (not (door ?to))
+        )
+        :effect (and (at ?agent ?to) (not (at ?agent ?from)))
+    )
+    (:action jump
+        :parameters (?agent ?from ?over ?to)
+        :precondition (and
+            (agent ?agent) (cell ?from) (cell ?over) (cell ?to)
+            (at ?agent ?from) (adj ?from ?over) (adj ?over ?to)
+            (not (= ?from ?to))
+            (pit ?over) (rope ?over) (not (pit ?to))
+        )
+        :effect (and (at ?agent ?to) (not (at ?agent ?from)))
+    )
+    (:action take_key
+        :parameters (?agent ?cell)
+        :precondition (and
+            (agent ?agent) (cell ?cell)
+            (at ?agent ?cell) (key ?cell)
+        )
+        :effect (has_key ?agent)
+    )
+    (:action open_door
+        :parameters (?agent ?from ?to)
+        :precondition (and
+            (agent ?agent) (cell ?from) (cell ?to)
+            (at ?agent ?from) (adj ?from ?to)
+            (door ?to) (has_key ?agent)
+        )
+        :effect (and
+            (at ?agent ?to) (not (at ?agent ?from))
+            (has_treasure ?agent)
+        )
+    )
+)
+\end{lstlisting}
+
+The precondition \texttt{(not (= ?from ?to))} prevents the agent from jumping onto the pit and back to where it started. In general the three cells of a jump should also be aligned; here every pit with a rope is in column 1, so no jump can turn a corner, but in a different grid we would need a static predicate such as \texttt{(in\_line ?from ?over ?to)}.
+
+\textbf{Problem}.
+
+\begin{lstlisting}[language=PDDL]
+(define (problem treasure_1)
+    (:domain treasure)
+    (:objects
+        agent
+        sq00 sq01 sq02 sq03
+        sq10 sq11 sq12 sq13
+        sq20 sq21 sq22 sq23
+    )
+    (:init
+        (agent agent) (at agent sq20)
+        (cell sq00) (cell sq01) (cell sq02) (cell sq03)
+        (cell sq10) (cell sq11) (cell sq12) (cell sq13)
+        (cell sq20) (cell sq21) (cell sq22) (cell sq23)
+        (pit sq01) (pit sq11) (pit sq21) (pit sq22)
+        (rope sq01) (rope sq11) (rope sq21)
+        (door sq03) (key sq23)
+        (adj sq00 sq01) (adj sq00 sq10)
+        (adj sq01 sq00) (adj sq01 sq02) (adj sq01 sq11)
+        (adj sq02 sq01) (adj sq02 sq03) (adj sq02 sq12)
+        (adj sq03 sq02) (adj sq03 sq13)
+        (adj sq10 sq00) (adj sq10 sq11) (adj sq10 sq20)
+        (adj sq11 sq01) (adj sq11 sq10) (adj sq11 sq12) (adj sq11 sq21)
+        (adj sq12 sq02) (adj sq12 sq11) (adj sq12 sq13) (adj sq12 sq22)
+        (adj sq13 sq03) (adj sq13 sq12) (adj sq13 sq23)
+        (adj sq20 sq10) (adj sq20 sq21)
+        (adj sq21 sq11) (adj sq21 sq20) (adj sq21 sq22)
+        (adj sq22 sq12) (adj sq22 sq21) (adj sq22 sq23)
+        (adj sq23 sq13) (adj sq23 sq22)
+    )
+    (:goal (has_treasure agent))
+)
+\end{lstlisting}
+
+\textbf{Plan}. Only the dynamic fluents change, so each state is described by the initial state and the fluents added and deleted by every action, as in $\textsc{Result}(s, a) = (s \setminus \textsc{Del}(a)) \cup \textsc{Add}(a)$.
+
+\begin{center}
+    \small
+    \begin{tabularx}{\textwidth}{@{}l>{\ttfamily}l*{2}{>{\ttfamily\raggedright\arraybackslash}X}@{}}
+        \toprule
+        & \textrm{\textbf{Action}} & \textrm{\textbf{Add}} & \textrm{\textbf{Del}} \\
+        \midrule
+        1 & move(agent, sq20, sq10)       & at(agent, sq10) & at(agent, sq20) \\
+        2 & jump(agent, sq10, sq11, sq12) & at(agent, sq12) & at(agent, sq10) \\
+        3 & move(agent, sq12, sq13)       & at(agent, sq13) & at(agent, sq12) \\
+        4 & move(agent, sq13, sq23)       & at(agent, sq23) & at(agent, sq13) \\
+        5 & take\_key(agent, sq23)        & has\_key(agent) & \\
+        6 & move(agent, sq23, sq13)       & at(agent, sq13) & at(agent, sq23) \\
+        7 & open\_door(agent, sq13, sq03) & at(agent, sq03), has\_treasure(agent) & at(agent, sq13) \\
+        \bottomrule
+    \end{tabularx}
+\end{center}
+
+After the last action \texttt{has\_treasure(agent)} holds and the goal is reached in 7 steps.
+
+\newpage
+
+\subsection{Example: toy exchange}
+
+\begin{example}
+    A clown C and Georgie G want to exchange their toys: G holds the boat Bo and wants the balloon Ba, C holds Ba and wants Bo. They are both shy and are never in the same place at the same time, so they must use a common place to drop and collect the toys. Each of them can hold one toy at a time. G can only move in $\{P_0, P_1, P_3\}$, C only in $\{P_1, P_2, P_4, P_5, P_6\}$. In the goal G is in $P_3$ holding Ba and C is in $P_5$ holding Bo.
+\end{example}
+
+\begin{figure}[H]
+    \centering
+    \input{chapters/04_planning/figures/toy_exchange}
+    \caption{Places of the toy exchange: G moves on the dashed edges, C on the solid ones, $P_1$ is the only place both can reach.}
+    \label{fig:toy-exchange}
+\end{figure}
+
+\textbf{Domain}. The constraint ``never in the same place'' is modelled with the fluent \texttt{someone\_in}, which \texttt{move} keeps updated, and the regions with the static predicate \texttt{can\_move}. The fluent \texttt{free} says that an agent has empty hands; \texttt{at} is used both for the agents and for the toys lying on the ground.
+
+\begin{lstlisting}[language=PDDL]
+(define (domain toy_exchange)
+    (:requirements :strips :negative-preconditions)
+    (:predicates
+        (agent ?x) (object ?x) (spot ?x)
+        (adj ?s1 ?s2) (can_move ?agent ?spot)
+        (at ?what ?where) (someone_in ?spot)
+        (has ?agent ?object) (free ?agent)
+    )
+    (:action move
+        :parameters (?agent ?from ?to)
+        :precondition (and
+            (agent ?agent) (spot ?from) (spot ?to)
+            (at ?agent ?from) (adj ?from ?to)
+            (can_move ?agent ?to) (not (someone_in ?to))
+        )
+        :effect (and
+            (at ?agent ?to) (not (at ?agent ?from))
+            (someone_in ?to) (not (someone_in ?from))
+        )
+    )
+    (:action take
+        :parameters (?agent ?what ?where)
+        :precondition (and
+            (agent ?agent) (object ?what) (spot ?where)
+            (at ?agent ?where) (at ?what ?where) (free ?agent)
+        )
+        :effect (and
+            (has ?agent ?what) (not (at ?what ?where))
+            (not (free ?agent))
+        )
+    )
+    (:action drop
+        :parameters (?agent ?what ?where)
+        :precondition (and
+            (agent ?agent) (object ?what) (spot ?where)
+            (at ?agent ?where) (has ?agent ?what)
+        )
+        :effect (and
+            (at ?what ?where) (not (has ?agent ?what))
+            (free ?agent)
+        )
+    )
+)
+\end{lstlisting}
+
+\textbf{Problem}. Both agents start with a toy in their hands, so \texttt{free} is false for both of them (closed world assumption).
+
+\begin{lstlisting}[language=PDDL]
+(define (problem toy_exchange_1)
+    (:domain toy_exchange)
+    (:objects G C Ba Bo P0 P1 P2 P3 P4 P5 P6)
+    (:init
+        (agent G) (agent C) (object Ba) (object Bo)
+        (spot P0) (spot P1) (spot P2) (spot P3)
+        (spot P4) (spot P5) (spot P6)
+        (adj P0 P1) (adj P1 P0) (adj P1 P3) (adj P3 P1)
+        (adj P0 P3) (adj P3 P0) (adj P1 P5) (adj P5 P1)
+        (adj P5 P6) (adj P6 P5) (adj P6 P2) (adj P2 P6)
+        (adj P2 P4) (adj P4 P2) (adj P4 P1) (adj P1 P4)
+        (can_move G P0) (can_move G P1) (can_move G P3)
+        (can_move C P1) (can_move C P2) (can_move C P4)
+        (can_move C P5) (can_move C P6)
+        (at G P0) (someone_in P0) (has G Bo)
+        (at C P6) (someone_in P6) (has C Ba)
+    )
+    (:goal (and (at G P3) (has G Ba) (at C P5) (has C Bo)))
+)
+\end{lstlisting}
+
+% Kept on one page with its table
+\noindent\begin{minipage}{\textwidth}
+\setlength{\parskip}{\medskipamount}
+\textbf{Plan}. G leaves the boat in $P_1$ and steps aside, C swaps the balloon for the boat and leaves, then G comes back for the balloon.
+
+\begin{center}
+    \small
+    \begin{tabularx}{\textwidth}{@{}l>{\ttfamily}l*{2}{>{\ttfamily\raggedright\arraybackslash}X}@{}}
+        \toprule
+        & \textrm{\textbf{Action}} & \textrm{\textbf{Add}} & \textrm{\textbf{Del}} \\
+        \midrule
+        1  & move(G, P0, P1)  & at(G, P1), someone\_in(P1) & at(G, P0), someone\_in(P0) \\
+        2  & drop(G, Bo, P1)  & at(Bo, P1), free(G) & has(G, Bo) \\
+        3  & move(G, P1, P3)  & at(G, P3), someone\_in(P3) & at(G, P1), someone\_in(P1) \\
+        4  & move(C, P6, P5)  & at(C, P5), someone\_in(P5) & at(C, P6), someone\_in(P6) \\
+        5  & move(C, P5, P1)  & at(C, P1), someone\_in(P1) & at(C, P5), someone\_in(P5) \\
+        6  & drop(C, Ba, P1)  & at(Ba, P1), free(C) & has(C, Ba) \\
+        7  & take(C, Bo, P1)  & has(C, Bo) & at(Bo, P1), free(C) \\
+        8  & move(C, P1, P5)  & at(C, P5), someone\_in(P5) & at(C, P1), someone\_in(P1) \\
+        9  & move(G, P3, P1)  & at(G, P1), someone\_in(P1) & at(G, P3), someone\_in(P3) \\
+        10 & take(G, Ba, P1)  & has(G, Ba) & at(Ba, P1), free(G) \\
+        11 & move(G, P1, P3)  & at(G, P3), someone\_in(P3) & at(G, P1), someone\_in(P1) \\
+        \bottomrule
+    \end{tabularx}
+\end{center}
+\end{minipage}
+
+Steps 1--3 and 4--5 touch different fluents, except for \texttt{someone\_in(P1)}: C can enter $P_1$ only after G has left it. This is exactly the kind of ordering a partial-order planner would add, leaving the other actions of the two agents free to interleave.
+
+
+\subsection{Example: treasure behind the door}
+
+\begin{example}
+    A robotic arm has to pile up some cylinders in a location P10. More specifically, it must pile them up in the following order: C2 on top of C0, C0 on top of C1, C1 on the location P10. Location P10 is dirty and must be cleaned by using a tissue that is located in location P11. After cleaning P10, the tissue must return to its place. Constraints: the robot can only hold one item at a time (either a cylinder or the tissue) and can only pick a cylinder if no other cylinder is on top of it.
+\end{example}
+
+\begin{comment}
+\begin{figure}[H]
+    \centering
+    \input{chapters/04_planning/figures/treasure_grid}
+    \caption{Initial state of the treasure problem and the plan found below; the dashed arrow is the way back after taking the key.}
+    \label{fig:treasure-grid}
+\end{figure}
+\end{comment}
+
+\textbf{Domain}. Usual stuff. :adl is a shorthand requirement. Declaring it turns on a whole group of features at once. The name comes from ADL (Action Description Language, Pednault 1989), a planning language that goes beyond what STRIPS can express. It stands for all these together:
+\begin{itemize}
+    \item :strips (positive preconditions, add and delete effects)
+    \item :typings (:types, used this way: ?x - type)
+    \item :equality (the = predicate)
+    \item :disjunctive-preconditions (or, not and imply in preconditions and goals)
+    \item :conditional-effects (when and forall in effects)
+\end{itemize}
+
+\begin{lstlisting}[language=PDDL]
+    (define 
+        (domain gripper-domain)
+        (:requirements :adl)
+        (:types 
+            cylinder tissue - item ; cylinder and tissue are items    
+            item location - object ; item and location are objects
+        )
+        (:predicates 
+            (at ?i - item ?l - location)    ; ?i is at location ?l
+            (clear ?x - cylinder)           ; no cylinder on top of ?x
+            (dirty ?l - location)           ; location ?l is dirty
+            (empty ?l - location)           ; no item is at location ?l
+            (free)                          ; robot is holding nothing
+            (holding ?i - item)             ; robot is holding item ?i
+            (on ?top - cylinder ?bottom - cylinder) ; ?top is on ?bottom
+        )
+        (:action pick-up-cylinder
+            :parameters (?c - cylinder ?l - location)
+            :precondition (and (at ?c ?l) (clear ?c) (free))
+            :effect (and (empty ?l) (holding ?c) (not (free)) (not (at ?c ?l)) (not (clear ?c)))
+        )
+        (:action put-down-cylinder
+            :parameters (?c - cylinder ?l - location)
+            :precondition (and (holding ?c) (not (dirty ?l)) (empty ?l))
+            :effect (and (at ?c ?l) (clear ?c) (free) (not (empty ?l)) (not (holding ?c)))
+        )
+        (:action stack
+            :parameters (?top - cylinder ?bottom - cylinder)
+            :precondition (and (holding ?top) (clear ?bottom))
+            :effect (and (clear ?top) (free) (on ?top ?bottom) (not (clear ?bottom)) (not (holding ?top)))
+        )
+        (:action unstack
+            :parameters (?top - cylinder ?bottom - cylinder)
+            :precondition (and (clear ?top) (on ?top ?bottom) (free))
+            :effect (and (holding ?top) (not (free)) (clear ?bottom) (not (on ?top ?bottom)) (not (clear ?top)))
+        )
+        (:action pick-up-tissue
+            :parameters (?t - tissue ?l - location)
+            :precondition (and (at ?t ?l) (free))
+            :effect (and (not (free)) (not (at ?t ?l)) (holding ?t) (empty ?l))
+        )
+        (:action put-down-tissue
+            :parameters (?t - tissue ?l - location)
+            :precondition (ant (holding ?t) (empty ?l) (not (dirty ?l)))
+            :effect (and (free) (at ?t ?l) (not (empty ?l)) (not (holding ?t)))
+        )
+        (:action clean-location
+            :parameters (?t - tissue ?l - location)
+            :precondition (and (dirty ?l) (holding ?t) (empty ?l))
+            :effect (and (not (dirty ?l)))
+        )
+    )
+\end{lstlisting}
+
+\textbf{Problem}.
+
+\begin{lstlisting}[language=PDDL]
+    (define
+        (problem gripper-problem)
+        (:domain gripper-domain)
+        (:objects
+            c0 c1 c2 - cylinder
+            t - tissue
+            p00 p01 p02 p10 p11 p12 - location
+        )
+        (:init
+            (at c0 p00) (at c1 p02) (at c2 p12) (at t p11)
+            (dirty p10)
+            (empty p10)
+            (clear c0) (clear c1) (clear c2)
+            (free)
+        )
+        (:goal
+            (and 
+                (not (dirty p10))
+                (at c1 p10)
+                (on c0 c1) (on c2 c0)
+                (at t p11)
+            )
+        )
+    )
+\end{lstlisting}
+
+\newpage

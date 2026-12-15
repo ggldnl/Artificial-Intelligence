@@ -1,0 +1,25 @@
+% Places of the toy exchange exercise: G moves on the dashed edges, C on the solid ones, P1 is shared
+\begin{tikzpicture}[
+    place/.style={state, minimum size=10mm},
+    shared/.style={place, fill=chapter300},
+    g edge/.style={draw=chapter900, line width=0.7pt, dashed},
+    c edge/.style={draw=chapter900, line width=0.7pt},
+    holder/.style={note, font=\footnotesize},
+  ]
+  \node[place] (P0) at (-3, 1.2) {P0};
+  \node[place] (P3) at (-3, -1.2) {P3};
+  \node[shared] (P1) at (0, 0) {P1};
+  \node[place] (P5) at (1.8, 1.8) {P5};
+  \node[place] (P6) at (4.2, 1.2) {P6};
+  \node[place] (P2) at (4.2, -1.2) {P2};
+  \node[place] (P4) at (1.8, -1.8) {P4};
+
+  \foreach \from/\to in {P0/P1, P1/P3, P0/P3}
+    \draw[g edge] (\from) -- (\to);
+  \foreach \from/\to in {P1/P5, P5/P6, P6/P2, P2/P4, P4/P1}
+    \draw[c edge] (\from) -- (\to);
+
+  % Initial state
+  \node[holder, left=2mm of P0] {G holds Bo};
+  \node[holder, right=2mm of P6] {C holds Ba};
+\end{tikzpicture}

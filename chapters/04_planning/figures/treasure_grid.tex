@@ -1,0 +1,38 @@
+% Grid of the treasure exercise: pits, ropes, key, door and the plan found by the agent
+\begin{tikzpicture}[
+    cell/.style={draw=chapter900, line width=0.6pt, fill=white, minimum size=18mm, inner sep=0pt},
+    pit cell/.style={cell, fill=chapter300},
+    goal cell/.style={cell, fill=chapter50},
+    content/.style={font=\footnotesize\bfseries, text=chapter900, align=center, anchor=south},
+    plan/.style={flow, chapter700, shorten <=1mm, shorten >=1mm},
+  ]
+  % Cells, sq<row><column>, row 0 at the top
+  \foreach \row in {0, 1, 2}
+    \foreach \col in {0, 1, 2, 3}
+      \node[cell] (sq\row\col) at (1.8 * \col, -1.8 * \row) {};
+  \foreach \name in {sq01, sq11, sq21, sq22}
+    \node[pit cell] at (\name) {};
+  \foreach \name in {sq03, sq23}
+    \node[goal cell] at (\name) {};
+
+  % Names in the upper left corner of every cell
+  \foreach \row in {0, 1, 2}
+    \foreach \col in {0, 1, 2, 3}
+      \node[cell tag, anchor=north west] at (sq\row\col.north west) {sq\row\col};
+
+  % Content of the cells, in the lower part so that the plan can cross the center
+  \foreach \name in {sq01, sq11, sq21}
+    \node[content] at ([yshift=1mm] \name.south) {pit, rope};
+  \node[content] at ([yshift=1mm] sq22.south) {pit};
+  \node[content, anchor=north] at ([yshift=-3mm] sq03.north) {door};
+  \node[content] at ([yshift=1mm] sq23.south) {key};
+  \node[state, minimum size=6mm] (A) at (sq20) {A};
+
+  % The plan: move, jump, move, move, take the key, move back, open the door
+  \draw[plan] (A) -- (sq10.center);
+  \draw[plan] (sq10.center) to[bend left=35] (sq12.center);
+  \draw[plan] (sq12.center) -- (sq13.center);
+  \draw[plan] ([xshift=-2mm] sq13.center) -- ([xshift=-2mm] sq23.center);
+  \draw[plan, dashed] ([xshift=2mm] sq23.center) -- ([xshift=2mm] sq13.center);
+  \draw[plan] (sq13.center) -- (sq03.center);
+\end{tikzpicture}

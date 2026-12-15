@@ -1,0 +1,11 @@
+% State levels and action levels of a planning graph alternate
+\begin{tikzpicture}[
+    state level/.style={state, minimum size=12mm},
+    action level/.style={state, fill=chapter50, minimum size=12mm},
+  ]
+  \foreach \name/\style/\text [count=\i] in {S0/state level/$S_0$, A0/action level/$A_0$,
+      S1/state level/$S_1$, A1/action level/$A_1$, S2/state level/$S_2$, next/action level/$\dots$}
+    \node[\style] (\name) at ({2 * (\i - 1)}, 0) {\text};
+  \foreach \from/\to in {S0/A0, A0/S1, S1/A1, A1/S2, S2/next}
+    \draw[flow] (\from) -- (\to);
+\end{tikzpicture}

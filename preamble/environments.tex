@@ -22,3 +22,21 @@
   chapter box,
   #1
 }
+
+% Code blocks, with the same left rule and background as the boxes
+% Usage: \begin{lstlisting}[language=PDDL] ... \end{lstlisting}
+\lstdefinestyle{chapter code}{
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{chapter700},
+  commentstyle=\color{chapter500}\itshape,
+  stringstyle=\color{chapter900},
+  showstringspaces=false,
+  columns=fullflexible, keepspaces=true, upquote=true,
+  breaklines=true, tabsize=4,
+  backgroundcolor=\color{chapter50},
+  frame=leftline, framerule=2.5pt, rulecolor=\color{chapter500},
+  xleftmargin=12.5pt, framexleftmargin=10pt, framesep=0pt,
+  aboveskip=10pt, belowskip=10pt,
+}
+\lstset{style=chapter code}
+
